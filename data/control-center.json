@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T12:24:00+02:00",
+  "updatedAt": "2026-11-30T16:54:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-11-30T12:24:00+02:00",
-      "lastStatus": "warning",
+      "lastRunAt": "2026-11-30T16:54:00+02:00",
+      "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": "200",
+        "Followed (last 7 days)": "203",
         "Follow-back rate (14 days)": "24%",
         "Daily cap": "60"
       }
@@ -131,6 +131,36 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-11-30T14:19:00+02:00",
+      "finishedAt": "2026-11-30T16:54:00+02:00",
+      "status": "ok",
+      "summary": "Followed 21 (15 following, 6 requested), skipped 13 without profile picture. Source babgen2 shows 'Page not found' on Instagram, so all follows came from dancesocial_bachata_helsinki.",
+      "metrics": {
+        "Followed": 21,
+        "Requested": 6,
+        "Skipped (no picture)": 13,
+        "Today": 23
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "21 new follows",
+          "note": "15 now following, 6 pending requests; all from dancesocial_bachata_helsinki followers"
+        },
+        {
+          "kind": "warning",
+          "title": "Source babgen2 not found",
+          "note": "instagram.com/babgen2 shows 'Page not found' (renamed or deleted). Replace it in instagram/config.json sources list."
+        },
+        {
+          "kind": "skipped",
+          "title": "13 skipped without profile picture",
+          "note": "Default grey avatar"
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-11-30T12:19:02+02:00",
@@ -1661,9 +1691,9 @@
       },
       {
         "date": "2026-11-30",
-        "followed": 2,
+        "followed": 23,
         "followedBack": 0,
-        "waiting": 2,
+        "waiting": 23,
         "unfollowed": 0
       }
     ],
