@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T22:33:30+02:00",
+  "updatedAt": "2026-11-30T12:24:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,8 +35,8 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-11-29T18:54:00Z",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-11-30T12:24:00+02:00",
+      "lastStatus": "warning",
       "stats": {
         "Followed (last 7 days)": "200",
         "Follow-back rate (14 days)": "24%",
@@ -131,6 +131,26 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-11-30T12:19:02+02:00",
+      "finishedAt": "2026-11-30T12:24:00+02:00",
+      "status": "warning",
+      "summary": "Followed 2 (1 following, 1 requested), skipped 12 without profile picture; stopped early because all source accounts are used up.",
+      "metrics": {
+        "Followed": 2,
+        "Requested": 1,
+        "Skipped (no picture)": 12,
+        "Today": 2
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "All source accounts used up — add more sources to instagram/config.json (sources list)",
+          "note": "First source: about 610 followers scanned, almost all already followed or followed before. Second source: profile page shows 'this page isn't available' (account renamed or removed)."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-11-29T22:23:53+02:00",
@@ -1637,6 +1657,13 @@
         "followed": 40,
         "followedBack": 8,
         "waiting": 32,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-11-30",
+        "followed": 2,
+        "followedBack": 0,
+        "waiting": 2,
         "unfollowed": 0
       }
     ],
