@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T22:32:08+02:00",
+  "updatedAt": "2026-12-01T09:12:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -93,7 +93,7 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-11-17T17:46:38+02:00",
+      "lastRunAt": "2026-12-01T09:12:00+02:00",
       "lastStatus": "ok"
     },
     {
@@ -131,6 +131,29 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-friday-highlight",
+      "startedAt": "2026-12-01T09:00:00+02:00",
+      "finishedAt": "2026-12-01T09:12:00+02:00",
+      "status": "ok",
+      "summary": "Created Night 10 (27.11.) with 13 stories (Fri–Mon); Instagram cut the title to 16 characters, so it shows as \"Night 10 (27.11.\"",
+      "metrics": {
+        "Stories in window": 13,
+        "In highlight": 13
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "Night 10 (27.11.",
+          "note": "Fri 27 Nov: 7, Sat 28: 2, Sun 29: 2, Mon 30: 2"
+        },
+        {
+          "kind": "warning",
+          "title": "Title truncated",
+          "note": "Instagram highlight names max 16 characters; 'Night N (DD.MM.)' no longer fits from Night 10 on. Naming scheme needs a shorter format."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-11-30T22:24:02+02:00",
