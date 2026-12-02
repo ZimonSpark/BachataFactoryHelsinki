@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T12:50:00+02:00",
+  "updatedAt": "2026-12-02T16:51:30+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,11 +35,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-02T12:50:00+02:00",
+      "lastRunAt": "2026-12-02T16:51:30+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": "180",
-        "Follow-back rate (14 days)": "27%",
+        "Followed (last 7 days)": "188",
+        "Follow-back rate (14 days)": "26%",
         "Daily cap": "60"
       }
     },
@@ -131,6 +131,31 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-02T16:18:17+02:00",
+      "finishedAt": "2026-12-02T16:51:30+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (19 following, 1 requested), skipped 28 without profile picture; source babgen2 is unavailable on Instagram.",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 1,
+        "Skipped (no picture)": 28,
+        "Today": 40
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "20 new follows",
+          "note": "All from the dancesocial_bachata_helsinki followers list"
+        },
+        {
+          "kind": "warning",
+          "title": "Source babgen2 unavailable",
+          "note": "Instagram shows 'Sorry, this page isn't available' for babgen2 (renamed or deleted) - replace it in instagram/config.json sources. Only one working source left; most of its first ~900 followers are already used."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-02T12:18:00+02:00",
@@ -1878,9 +1903,9 @@
       },
       {
         "date": "2026-12-02",
-        "followed": 20,
+        "followed": 40,
         "followedBack": 0,
-        "waiting": 20,
+        "waiting": 40,
         "unfollowed": 0
       }
     ],
