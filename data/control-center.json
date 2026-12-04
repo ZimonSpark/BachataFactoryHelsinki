@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T16:53:30+02:00",
+  "updatedAt": "2026-12-04T20:32:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-04T16:53:30+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-04T20:32:00+02:00",
+      "lastStatus": "warning",
       "stats": {
-        "Followed (last 7 days)": "207",
+        "Followed (last 7 days)": "206",
         "Follow-back rate (14 days)": "26%",
         "Daily cap": "60"
       }
@@ -131,6 +131,31 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-04T20:19:00+02:00",
+      "finishedAt": "2026-12-04T20:32:00+02:00",
+      "status": "warning",
+      "summary": "Followed 0: about 470 follower rows of the first source had no one eligible left, and the second source's profile page shows 'page isn't available'. Skipped 12 without profile picture.",
+      "metrics": {
+        "Followed": 0,
+        "Requested": 0,
+        "Skipped (no picture)": 12,
+        "Today": 21
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "All source accounts used up",
+          "note": "Add more sources to instagram/config.json (sources list)."
+        },
+        {
+          "kind": "warning",
+          "title": "Second source unavailable",
+          "note": "The second source account's Instagram page shows 'Sorry, this page isn't available' (renamed or removed?)."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-04T16:19:05+02:00",
