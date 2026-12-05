@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T22:23:59+02:00",
+  "updatedAt": "2026-12-05T12:22:54+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-04T20:32:00+02:00",
+      "lastRunAt": "2026-12-05T12:22:54+02:00",
       "lastStatus": "warning",
       "stats": {
-        "Followed (last 7 days)": "206",
+        "Followed (last 7 days)": "188",
         "Follow-back rate (14 days)": "26%",
         "Daily cap": "60"
       }
@@ -131,6 +131,26 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-05T12:14:54+02:00",
+      "finishedAt": "2026-12-05T12:22:54+02:00",
+      "status": "warning",
+      "summary": "Followed 2 (0 following, 2 requested), skipped 8 without profile picture; stopped early: all source accounts used up (one source profile is no longer available, the other had nothing new in 350+ rows).",
+      "metrics": {
+        "Followed": 2,
+        "Requested": 2,
+        "Skipped (no picture)": 8,
+        "Today": 2
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "All source accounts used up",
+          "note": "Add more sources to instagram/config.json (sources list). babgen2 shows Page not available."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-04T22:23:59+02:00",
@@ -2158,6 +2178,13 @@
         "followed": 21,
         "followedBack": 3,
         "waiting": 18,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-05",
+        "followed": 2,
+        "followedBack": 0,
+        "waiting": 2,
         "unfollowed": 0
       }
     ],
