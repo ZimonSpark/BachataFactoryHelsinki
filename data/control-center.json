@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T12:32:00+02:00",
+  "updatedAt": "2026-12-06T14:21:39+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -111,7 +111,9 @@
       ],
       "stats": {
         "Status": "waiting for first approval"
-      }
+      },
+      "lastRunAt": "2026-12-06T14:21:39+02:00",
+      "lastStatus": "warning"
     },
     {
       "id": "ig-party-notes",
@@ -131,6 +133,17 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-06T14:21:39+02:00",
+      "finishedAt": "2026-12-06T14:21:39+02:00",
+      "status": "warning",
+      "summary": "Waiting for Simon's approval: 35 accounts would be unfollowed (list on this PC)",
+      "metrics": {
+        "Candidates": 35,
+        "Unfollowed": 0
+      }
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-06T12:18:53+02:00",
