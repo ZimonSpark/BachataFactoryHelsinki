@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T14:21:39+02:00",
+  "updatedAt": "2026-12-06T16:56:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-06T12:32:00+02:00",
-      "lastStatus": "warning",
+      "lastRunAt": "2026-12-06T16:56:00+02:00",
+      "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": "193",
+        "Followed (last 7 days)": "194",
         "Follow-back rate (14 days)": "26%",
         "Daily cap": "60"
       }
@@ -133,6 +133,36 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-06T16:18:55+02:00",
+      "finishedAt": "2026-12-06T16:56:00+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (0 following, 20 requested), skipped 25 without profile picture. Source babgen2 is no longer available on Instagram, so all follows came from dancesocial_bachata_helsinki.",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 20,
+        "Skipped (no picture)": 25,
+        "Today": 23
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Source account babgen2 unavailable",
+          "note": "Instagram shows 'Sorry, this page isn't available' for babgen2. Remove it from instagram/config.json or replace it with another Helsinki bachata account."
+        },
+        {
+          "kind": "warning",
+          "title": "One extra follow request",
+          "note": "I clicked an account that had already been followed on 4 Dec. Instagram showed it as 'Follow' again, so it got a second request. It is not counted in the 20."
+        },
+        {
+          "kind": "updated",
+          "title": "20 follow requests sent",
+          "note": "From dancesocial_bachata_helsinki's followers. Most new rows deep in that list have no profile picture."
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-06T14:21:39+02:00",
@@ -2283,9 +2313,9 @@
       },
       {
         "date": "2026-12-06",
-        "followed": 3,
+        "followed": 23,
         "followedBack": 0,
-        "waiting": 3,
+        "waiting": 23,
         "unfollowed": 0
       }
     ],
