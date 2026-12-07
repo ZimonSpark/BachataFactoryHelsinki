@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T16:32:00+02:00",
+  "updatedAt": "2026-12-07T18:21:25+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-07T16:32:00+02:00",
+      "lastRunAt": "2026-12-07T18:21:25+02:00",
       "lastStatus": "warning",
       "stats": {
-        "Followed (last 7 days)": "175",
+        "Followed (last 7 days)": "155",
         "Follow-back rate (14 days)": "26%",
         "Daily cap": "60"
       }
@@ -133,6 +133,36 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-07T18:19:00+02:00",
+      "finishedAt": "2026-12-07T18:21:25+02:00",
+      "status": "warning",
+      "summary": "Followed 0: all source accounts used up. Second source profile is unavailable, and about 250 followers of the first source gave no eligible account (11 skipped without profile picture).",
+      "metrics": {
+        "Followed": 0,
+        "Requested": 0,
+        "Skipped (no picture)": 11,
+        "Today": 3
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "All source accounts used up",
+          "note": "All source accounts used up - add more sources to instagram/config.json (sources list)"
+        },
+        {
+          "kind": "warning",
+          "title": "Source profile unavailable",
+          "note": "Instagram shows 'Sorry, this page isn't available' for source babgen2 (deleted or renamed?)"
+        },
+        {
+          "kind": "skipped",
+          "title": "No eligible followers",
+          "note": "~250 rows scanned on dancesocial_bachata_helsinki: rest already followed, requested, previously followed or blocklisted"
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-07T16:19:00+02:00",
