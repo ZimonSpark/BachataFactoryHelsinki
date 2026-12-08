@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T02:37:36+02:00",
+  "updatedAt": "2026-12-08T09:06:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -93,8 +93,8 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-01T09:12:00+02:00",
-      "lastStatus": "ok"
+      "lastRunAt": "2026-12-08T09:06:00+02:00",
+      "lastStatus": "skipped"
     },
     {
       "id": "ig-unfollow-cleanup",
@@ -133,6 +133,24 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-friday-highlight",
+      "startedAt": "2026-12-08T09:00:00+02:00",
+      "finishedAt": "2026-12-08T09:06:00+02:00",
+      "status": "skipped",
+      "summary": "No stories Fri–Mon 04.12.–07.12. (newest archived story is 30 Nov), so no highlight was created.",
+      "metrics": {
+        "Stories in window": 0,
+        "In highlight": 0
+      },
+      "details": [
+        {
+          "kind": "skipped",
+          "title": "Highlight for 04.12.",
+          "note": "0 stories in 4–7 Dec; likely holiday break (next event 15.01.2027)"
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-08T01:43:58+02:00",
