@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T09:37:30+02:00",
+  "updatedAt": "2026-12-11T16:42:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,8 +35,8 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-11T09:37:30+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-11T16:42:00+02:00",
+      "lastStatus": "warning",
       "stats": {
         "Followed (last 7 days)": "134",
         "Follow-back rate (14 days)": "26%",
@@ -133,6 +133,36 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-11T16:18:11+02:00",
+      "finishedAt": "2026-12-11T16:42:00+02:00",
+      "status": "warning",
+      "summary": "Followed 13 of 19 (4 following, 9 requested), skipped 22 without profile picture; stopped because a Follow click did not register, so all Instagram tasks are paused until 13 Dec 16:41.",
+      "metrics": {
+        "Followed": 13,
+        "Requested": 9,
+        "Skipped (no picture)": 22,
+        "Today": 34
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "48 h cooldown set",
+          "note": "A Follow click stayed 'Follow' after re-reading; no explicit Instagram warning was visible. The followers list was very long (about 1,190 rows loaded) and the page had briefly stopped responding, so this may be technical rather than a block. All Instagram tasks are paused until 13 Dec 16:41 Helsinki time."
+        },
+        {
+          "kind": "warning",
+          "title": "One click lost",
+          "note": "One earlier click was lost when the browser connection dropped; that row was skipped, not retried."
+        },
+        {
+          "kind": "created",
+          "title": "Source used",
+          "note": "All 13 follows came from dancesocial_bachata_helsinki."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-11T09:08:19+02:00",
@@ -2617,9 +2647,9 @@
       },
       {
         "date": "2026-12-11",
-        "followed": 21,
+        "followed": 34,
         "followedBack": 0,
-        "waiting": 21,
+        "waiting": 34,
         "unfollowed": 0
       }
     ],
