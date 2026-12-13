@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T07:56:18+02:00",
+  "updatedAt": "2026-12-13T14:21:40+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -110,10 +110,10 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": "30"
+        "Unfollowed this run": 0
       },
-      "lastRunAt": "2026-12-08T02:37:36+02:00",
-      "lastStatus": "ok"
+      "lastRunAt": "2026-12-13T14:21:40+02:00",
+      "lastStatus": "skipped"
     },
     {
       "id": "ig-party-notes",
@@ -133,6 +133,17 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-13T14:20:30+02:00",
+      "finishedAt": "2026-12-13T14:21:40+02:00",
+      "status": "skipped",
+      "summary": "Follower lists are 53 h old — clean-up skipped to avoid unfollowing people who follow us",
+      "metrics": {
+        "Unfollowed": 0,
+        "Left for next week": 93
+      }
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-13T07:28:03+02:00",
