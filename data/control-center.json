@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T12:51:52+02:00",
+  "updatedAt": "2026-12-14T16:23:02+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,12 +35,12 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-14T12:51:52+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-14T16:23:02+02:00",
+      "lastStatus": "error",
       "stats": {
-        "Followed (last 7 days)": 175,
+        "Followed (last 7 days)": "174",
         "Follow-back rate (14 days)": "25%",
-        "Daily cap": 60
+        "Daily cap": "60"
       }
     },
     {
@@ -133,6 +133,26 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-14T16:19:08+02:00",
+      "finishedAt": "2026-12-14T16:23:02+02:00",
+      "status": "error",
+      "summary": "Followed 0 of 20: Instagram showed \"Try Again Later\" (follow limit). All Instagram tasks are paused until 15 Dec 2026 16:22.",
+      "metrics": {
+        "Followed": 0,
+        "Requested": 0,
+        "Skipped (no picture)": 0,
+        "Today": 20
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Instagram limit reached",
+          "note": "The first follow did not register in the list; the single retry on the profile page showed the Try Again Later message. No further clicks were made."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-14T12:19:04+02:00",
