@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T22:30:40+02:00",
+  "updatedAt": "2026-12-14T12:51:52+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-13T20:47:14+02:00",
+      "lastRunAt": "2026-12-14T12:51:52+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": 157,
+        "Followed (last 7 days)": 175,
         "Follow-back rate (14 days)": "25%",
         "Daily cap": 60
       }
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-14T12:19:04+02:00",
+      "finishedAt": "2026-12-14T12:51:52+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (2 following, 18 requested), skipped 20 without profile picture.",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 18,
+        "Skipped (no picture)": 20,
+        "Today": 20
+      }
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-13T22:23:57+02:00",
@@ -2728,6 +2741,13 @@
         "followed": 60,
         "followedBack": 13,
         "waiting": 47,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-14",
+        "followed": 20,
+        "followedBack": 0,
+        "waiting": 20,
         "unfollowed": 0
       }
     ],
