@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T16:23:02+02:00",
+  "updatedAt": "2026-12-15T22:00:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,11 +35,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-14T16:23:02+02:00",
-      "lastStatus": "error",
+      "lastRunAt": "2026-12-15T22:00:00+02:00",
+      "lastStatus": "ok",
       "stats": {
         "Followed (last 7 days)": "174",
-        "Follow-back rate (14 days)": "25%",
+        "Follow-back rate (14 days)": "24%",
         "Daily cap": "60"
       }
     },
@@ -133,6 +133,36 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-15T20:18:00+02:00",
+      "finishedAt": "2026-12-15T22:00:00+02:00",
+      "status": "ok",
+      "summary": "Followed 60 (0 following, 60 requested) from one source account, skipped 1 without profile picture; today's 60-follow target is reached.",
+      "metrics": {
+        "Followed": 60,
+        "Requested": 60,
+        "Skipped (no picture)": 1,
+        "Today": 60
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "60 follow requests sent",
+          "note": "All from babagen2's follower list (the first source in this run's rotation). All 60 were private accounts, so every one shows Requested; two spot-checks on profile pages confirmed this."
+        },
+        {
+          "kind": "updated",
+          "title": "One click checked on the profile page",
+          "note": "The browser connection dropped during one click. The profile page still showed Follow with no warning, so one click on the profile page went through (Requested). No throttling messages appeared during the run."
+        },
+        {
+          "kind": "unchanged",
+          "title": "One earlier request no longer shows",
+          "note": "After the list was reloaded, one account requested earlier in this run showed Follow Back (they follow us, and our request is gone). Left as it is."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-14T16:19:08+02:00",
@@ -2768,6 +2798,13 @@
         "followed": 20,
         "followedBack": 0,
         "waiting": 20,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-15",
+        "followed": 60,
+        "followedBack": 0,
+        "waiting": 60,
         "unfollowed": 0
       }
     ],
