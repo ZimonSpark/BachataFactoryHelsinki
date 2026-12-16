@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team calendar · Bachata Factory Helsinki</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261216" />
 </head>
 <body>
   <main class="page">
@@ -19,6 +19,16 @@
     </div>
   </main>
 
+  <!-- If the module script can't start (e.g. the browser still has an older cached copy
+       of js/*.js without the newer exports), don't hang on "Loading" forever. -->
+  <script>
+    setTimeout(function () {
+      var el = document.querySelector("#content > p.muted");
+      if (el && /Loading/.test(el.textContent)) {
+        el.innerHTML = 'This is taking too long. Please <a href="#" onclick="location.reload(true);return false">reload the page</a>. If it still doesn\'t load, contact Simon.';
+      }
+    }, 8000);
+  </script>
   <script type="module">
     import {
       MOCK_MODE,
@@ -31,9 +41,12 @@
       setFridayNotes,
       listAllTeamStatus,
       removeTeamAbsence,
-    } from "./js/data.js";
-    import { teamUrl } from "./js/dancer-row.js";
-    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, formatFridayLabel, formatMonthLabel } from "./js/util.js";
+    } from "./js/data.js?v=20261216";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261216";
+
+    function teamUrl(token) {
+      return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
+    }
 
     const season = SEASONS.find((s) => s.id === getQueryParam("season")) || SEASONS[0];
     document.getElementById("season-nav").innerHTML = `${escapeHtml(season.label)} &middot; ${SEASONS.filter((s) => s !== season)

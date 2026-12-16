@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>Team calendar · Bachata Factory Helsinki</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261216" />
 </head>
 <body>
   <main class="page">
@@ -23,8 +23,18 @@
     </div>
   </div>
 
+  <!-- If the module script can't start (e.g. the browser still has an older cached copy
+       of js/*.js without the newer exports), don't hang on "Loading" forever. -->
+  <script>
+    setTimeout(function () {
+      var el = document.querySelector("#content > p.muted");
+      if (el && /Loading/.test(el.textContent)) {
+        el.innerHTML = 'This is taking too long. Please <a href="#" onclick="location.reload(true);return false">reload the page</a>. If it still doesn\'t load, contact Simon.';
+      }
+    }, 8000);
+  </script>
   <script type="module">
-    import { getDancerByToken, getTeamStatus, saveTeamStatus } from "./js/data.js";
+    import { getDancerByToken, getTeamStatus, saveTeamStatus } from "./js/data.js?v=20261216";
     import {
       escapeHtml,
       getQueryParam,
@@ -34,7 +44,7 @@
       formatFridayShort,
       formatFridayLabel,
       formatMonthLabel,
-    } from "./js/util.js";
+    } from "./js/util.js?v=20261216";
 
     const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
 
