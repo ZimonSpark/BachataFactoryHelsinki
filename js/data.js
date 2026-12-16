@@ -12,9 +12,9 @@ const mockNameChangeLog = [];
 // Ephemeral, mock-mode-only calendar attendance store: { [date]: string[] of tokens }.
 const mockCalendarAttendance = {};
 
-// Ephemeral, mock-mode-only team absences: { [token]: { [date]: reason } }.
-const mockTeamAbsences = {
-  midcount1: { "2027-01-22": "Work trip to Tampere" },
+// Ephemeral, mock-mode-only team status: { [token]: { absences, confirmed } }.
+const mockTeamStatus = {
+  midcount1: { absences: { "2027-01-22": "Work trip to Tampere" }, confirmed: ["2027-01-15"] },
 };
 
 const SDK = "https://www.gstatic.com/firebasejs/10.13.2";
@@ -496,48 +496,54 @@ export async function setFridayNotes(date, notes) {
   await firestore.setDoc(firestore.doc(db, "calendarAttendance", date), { notes: value }, { merge: true });
 }
 
-// Team absences: one doc per team member, keyed by their dancer token (the token is the
-// "login", same as invite links): { absences: { "YYYY-MM-DD": reason }, updatedAt }.
-// Saved whole (no merge) so a cancelled absence actually disappears from the map.
-export async function getTeamAbsences(token) {
+// Team status: one doc per team member in teamAbsences, keyed by their dancer token (the
+// token is the "login", same as invite links):
+//   { absences: { "YYYY-MM-DD": reason }, confirmed: ["YYYY-MM-DD", ...], updatedAt }
+// Saved whole (no merge) so a cancelled absence / confirmation actually disappears.
+function normalizeTeamStatus(data) {
+  return { absences: { ...(data?.absences || {}) }, confirmed: [...(data?.confirmed || [])] };
+}
+
+export async function getTeamStatus(token) {
   if (MOCK_MODE) {
-    return { ...(mockTeamAbsences[token] || {}) };
+    return normalizeTeamStatus(mockTeamStatus[token]);
   }
   const { db, firestore } = await getFirebase();
   const snap = await firestore.getDoc(firestore.doc(db, "teamAbsences", token));
-  return snap.exists() ? { ...(snap.data().absences || {}) } : {};
+  return normalizeTeamStatus(snap.exists() ? snap.data() : null);
 }
 
-export async function saveTeamAbsences(token, absences) {
+export async function saveTeamStatus(token, { absences, confirmed }) {
   if (MOCK_MODE) {
-    mockTeamAbsences[token] = { ...absences };
+    mockTeamStatus[token] = normalizeTeamStatus({ absences, confirmed });
     return;
   }
   const { db, firestore } = await getFirebase();
   await firestore.setDoc(firestore.doc(db, "teamAbsences", token), {
     absences,
+    confirmed,
     updatedAt: firestore.serverTimestamp(),
   });
 }
 
-// Admin only: { [token]: { [date]: reason } } for every team member who marked anything.
-export async function listAllTeamAbsences() {
+// Admin only: { [token]: { absences, confirmed } } for every team member who saved anything.
+export async function listAllTeamStatus() {
   if (MOCK_MODE) {
-    return JSON.parse(JSON.stringify(mockTeamAbsences));
+    return Object.fromEntries(Object.entries(mockTeamStatus).map(([t, v]) => [t, normalizeTeamStatus(v)]));
   }
   const { db, firestore } = await getFirebase();
   const snap = await firestore.getDocs(firestore.collection(db, "teamAbsences"));
   const result = {};
   snap.docs.forEach((d) => {
-    result[d.id] = d.data().absences || {};
+    result[d.id] = normalizeTeamStatus(d.data());
   });
   return result;
 }
 
 export async function removeTeamAbsence(token, date) {
-  const absences = await getTeamAbsences(token);
-  delete absences[date];
-  await saveTeamAbsences(token, absences);
+  const status = await getTeamStatus(token);
+  delete status.absences[date];
+  await saveTeamStatus(token, status);
 }
 
 export async function deleteDancer(token, nameKey) {

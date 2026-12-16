@@ -24,7 +24,7 @@
   </div>
 
   <script type="module">
-    import { getDancerByToken, getTeamAbsences, saveTeamAbsences } from "./js/data.js";
+    import { getDancerByToken, getTeamStatus, saveTeamStatus } from "./js/data.js";
     import {
       escapeHtml,
       getQueryParam,
@@ -44,6 +44,7 @@
 
     let dancer = null;
     let absences = {};
+    let confirmed = []; // dates the team member confirmed they'll attend
     let editingDate = null; // date whose reason box is open
     let errorMessage = "";
 
@@ -83,12 +84,22 @@
       const { date, number } = friday;
       const reason = absences[date];
       const absent = reason !== undefined;
+      const isConfirmed = confirmed.includes(date);
       const editing = editingDate === date;
       const locked = isLocked();
 
+      // Confirm sits to the left of Mark absence. Confirming is always possible (it's a
+      // toggle); marking an absence follows the absence deadline.
       let side = "";
-      if (absent) side = `<span class="badge absent-badge">Absent</span>`;
-      else if (!locked && !editing) side = `<button class="secondary" data-mark="${date}">Mark absence</button>`;
+      if (absent) {
+        side = `<span class="badge absent-badge">Absent</span>`;
+      } else if (!editing) {
+        side = `<div class="season-row-buttons">
+          <button class="confirm-button${isConfirmed ? " is-confirmed" : ""}" data-confirm="${date}" aria-pressed="${isConfirmed}"
+            title="${isConfirmed ? "Click to undo your confirmation" : "Confirm you'll be there"}">${isConfirmed ? "&#10003; Confirmed" : "Confirm"}</button>
+          ${locked ? "" : `<button class="secondary" data-mark="${date}">Mark absence</button>`}
+        </div>`;
+      }
 
       let body = "";
       if (editing) {
@@ -148,6 +159,7 @@
 
     function render() {
       const count = absenceCount();
+      const sessionCount = SEASON_SPRING_2027.fridays.filter((f) => !f.offReason).length;
       const locked = isLocked();
       const firstName = (dancer.name || "").split(" ")[0];
 
@@ -166,15 +178,21 @@
         <h1>Team calendar</h1>
         <p class="tagline tagline--tight">Hi ${escapeHtml(firstName)}! Here are the Bachata Factory Helsinki Fridays for ${SEASON_SPRING_2027.label}.</p>
 
-        <div class="card absence-counter${count >= MAX_TEAM_ABSENCES ? " is-full" : ""}">
-          <span class="stat-number">${count} / ${MAX_TEAM_ABSENCES}</span>
-          <span class="stat-label">absences marked</span>
+        <div class="stats-row stats-row--2">
+          <div class="card absence-counter">
+            <span class="stat-number stat-number--green">${confirmed.length} / ${sessionCount}</span>
+            <span class="stat-label">Fridays confirmed</span>
+          </div>
+          <div class="card absence-counter${count >= MAX_TEAM_ABSENCES ? " is-full" : ""}">
+            <span class="stat-number">${count} / ${MAX_TEAM_ABSENCES}</span>
+            <span class="stat-label">absences marked</span>
+          </div>
         </div>
 
         ${
           locked
             ? `<div class="notice error" style="margin-bottom:1rem">The deadline to mark absences has passed. In need, contact Simon.</div>`
-            : `<div class="notice info" style="margin-bottom:1rem">You can mark, edit or cancel absences until Friday 1 January 2027 at 23:59. You can have at most ${MAX_TEAM_ABSENCES} absences.</div>`
+            : `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until Friday 1 January 2027 at 23:59, at most ${MAX_TEAM_ABSENCES} in total.</div>`
         }
 
         ${months
@@ -197,6 +215,9 @@
           }
           openEditor(btn.dataset.mark);
         })
+      );
+      content.querySelectorAll("[data-confirm]").forEach((btn) =>
+        btn.addEventListener("click", () => toggleConfirm(btn.dataset.confirm, btn))
       );
       content.querySelectorAll("[data-edit]").forEach((btn) =>
         btn.addEventListener("click", () => openEditor(btn.dataset.edit))
@@ -244,10 +265,12 @@
         showModal(MAX_MESSAGE);
         return;
       }
+      const updatedConfirmed = confirmed.filter((d) => d !== date);
       btn.disabled = true;
       try {
-        await saveTeamAbsences(token, updated);
+        await saveTeamStatus(token, { absences: updated, confirmed: updatedConfirmed });
         absences = updated;
+        confirmed = updatedConfirmed;
         editingDate = null;
         errorMessage = "";
       } catch (err) {
@@ -262,7 +285,7 @@
       delete updated[date];
       btn.disabled = true;
       try {
-        await saveTeamAbsences(token, updated);
+        await saveTeamStatus(token, { absences: updated, confirmed });
         absences = updated;
         render();
       } catch (err) {
@@ -271,17 +294,33 @@
       }
     }
 
+    async function toggleConfirm(date, btn) {
+      const updatedConfirmed = confirmed.includes(date)
+        ? confirmed.filter((d) => d !== date)
+        : [...confirmed, date].sort();
+      btn.disabled = true;
+      try {
+        await saveTeamStatus(token, { absences, confirmed: updatedConfirmed });
+        confirmed = updatedConfirmed;
+        render();
+      } catch (err) {
+        render();
+        showModal(`Couldn't save: ${err.message}`);
+      }
+    }
+
     if (!token) {
       renderNotFound();
     } else {
-      Promise.all([getDancerByToken(token), getTeamAbsences(token)])
-        .then(([d, a]) => {
+      Promise.all([getDancerByToken(token), getTeamStatus(token)])
+        .then(([d, status]) => {
           if (!d || !d.inTeam) {
             renderNotFound();
             return;
           }
           dancer = d;
-          absences = a;
+          absences = status.absences;
+          confirmed = status.confirmed;
           render();
         })
         .catch(() => renderNotFound());

@@ -97,40 +97,48 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Team absences, one doc per team member keyed by their dancer token (team.html).
-    // Like invite links, holding the token is the login. A team member may write their
-    // own doc only before the deadline (Fri 1 Jan 2027 23:59 Helsinki = 2027-01-01T22:00Z),
-    // at most 3 absences, only on session Fridays, each with a reason of 1-500 chars.
+    // Team status (team.html), one doc per team member keyed by their dancer token.
+    // Like invite links, holding the token is the login. A team member may write their own
+    // doc: { absences: { date: reason }, confirmed: [date, ...], updatedAt }.
+    // Absences: at most 3, only on session Fridays, reason 1-500 chars, and they can only
+    // change before the deadline (Fri 1 Jan 2027 23:59 Helsinki = 2027-01-01T22:00Z).
+    // Confirmations: session Fridays only, can change at any time.
     // Mirrored in js/util.js (ABSENCE_DATES, MAX_TEAM_ABSENCES, ABSENCE_DEADLINE_MS).
     match /teamAbsences/{token} {
       allow get: if true;
       allow list: if isAdmin();
-      allow create, update: if isAdmin() || isTeamSelfAbsenceWrite(token);
+      allow create, update: if isAdmin() || isTeamSelfWrite(token);
       allow delete: if isAdmin();
+
+      function sessionDates() {
+        return ['2027-01-15', '2027-01-22', '2027-01-29', '2027-02-19',
+                '2027-03-05', '2027-03-12', '2027-03-19',
+                '2027-04-09', '2027-04-16', '2027-04-23'];
+      }
 
       function isReason(v) {
         return v is string && v.size() > 0 && v.size() <= 500;
       }
 
-      function isTeamSelfAbsenceWrite(token) {
+      function isTeamSelfWrite(token) {
         let d = request.resource.data;
-        let dancer = get(/databases/$(database)/documents/dancers/$(token));
+        let dancerPath = /databases/$(database)/documents/dancers/$(token);
         let vals = d.absences.values();
-        return request.time < timestamp.value(1798840800000)
-          && exists(/databases/$(database)/documents/dancers/$(token))
-          && dancer.data.get('inTeam', false) == true
-          && d.keys().hasOnly(['absences', 'updatedAt'])
+        let absencesBefore = resource == null ? {} : resource.data.get('absences', {});
+        return exists(dancerPath)
+          && get(dancerPath).data.get('inTeam', false) == true
+          && d.keys().hasOnly(['absences', 'confirmed', 'updatedAt'])
           && d.updatedAt == request.time
           && d.absences is map
           && d.absences.size() <= 3
-          && d.absences.keys().hasOnly([
-               '2027-01-15', '2027-01-22', '2027-01-29', '2027-02-19',
-               '2027-03-05', '2027-03-12', '2027-03-19',
-               '2027-04-09', '2027-04-16', '2027-04-23'
-             ])
+          && d.absences.keys().hasOnly(sessionDates())
           && (vals.size() < 1 || isReason(vals[0]))
           && (vals.size() < 2 || isReason(vals[1]))
-          && (vals.size() < 3 || isReason(vals[2]));
+          && (vals.size() < 3 || isReason(vals[2]))
+          && d.get('confirmed', []) is list
+          && d.get('confirmed', []).size() <= 10
+          && d.get('confirmed', []).hasOnly(sessionDates())
+          && (request.time < timestamp.value(1798840800000) || d.absences == absencesBefore);
       }
     }
 

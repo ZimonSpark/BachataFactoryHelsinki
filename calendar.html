@@ -29,7 +29,7 @@
       listCalendarAttendance,
       setFridayAttendance,
       setFridayNotes,
-      listAllTeamAbsences,
+      listAllTeamStatus,
       removeTeamAbsence,
     } from "./js/data.js";
     import { teamUrl } from "./js/dancer-row.js";
@@ -54,12 +54,20 @@
       return { leaders, followers, both };
     }
 
-    function participantListHtml(date, list) {
+    // confirmedTokens: Set of tokens who pressed Confirm for this date, or null when the
+    // season has no confirmations (then no tag is shown at all).
+    function participantListHtml(date, list, confirmedTokens = null) {
       if (!list.length) return `<p class="muted">None scheduled.</p>`;
+      const tag = (d) => {
+        if (!confirmedTokens || !d.inTeam) return "";
+        return confirmedTokens.has(d.id)
+          ? `<span class="confirmed-tag">&#10003; confirmed</span>`
+          : `<span class="unconfirmed-tag">not confirmed</span>`;
+      };
       return `<ul class="nominator-list">${list
         .map(
           (d) => `<li>
-            <span>${escapeHtml(d.name)}${d.role ? ` (${escapeHtml(d.role)})` : ""}</span>
+            <span>${escapeHtml(d.name)}${d.role ? ` (${escapeHtml(d.role)})` : ""}${tag(d)}</span>
             <button class="secondary icon-button" data-remove-participant="${date}" data-token="${escapeHtml(d.id)}" aria-label="Remove ${escapeHtml(d.name)}">&times;</button>
           </li>`
         )
@@ -87,7 +95,7 @@
       `;
     }
 
-    function fridayCard(friday, participantTokens, notes, dancerByToken, allDancers, isOpen, absentees) {
+    function fridayCard(friday, participantTokens, notes, dancerByToken, allDancers, isOpen, absentees, confirmedTokens) {
       const date = friday.date;
       const participants = participantTokens.map((t) => dancerByToken.get(t)).filter(Boolean);
       const teamParticipants = participants.filter((d) => d.inTeam);
@@ -102,12 +110,12 @@
           <details${isOpen ? " open" : ""}>
             <summary>
               <span class="friday-date">${friday.number ? `#${friday.number} &middot; ` : ""}${formatFridayLabel(date)}</span>
-              <span class="friday-count">Team members: ${teamParticipants.length} &middot; Guests: ${guestParticipants.length}${absentees.length ? ` &middot; Absent: ${absentees.length}` : ""}</span>
+              <span class="friday-count">Team members: ${teamParticipants.length}${friday.number ? ` (confirmed ${teamParticipants.filter((d) => confirmedTokens.has(d.id)).length})` : ""} &middot; Guests: ${guestParticipants.length}${absentees.length ? ` &middot; Absent: ${absentees.length}` : ""}</span>
               <span class="role-counts">L ${leaders} &middot; F ${followers} &middot; LF ${both}</span>
             </summary>
             <div class="details-body">
               <p class="muted" style="margin-top: 0">Team members</p>
-              ${participantListHtml(date, teamParticipants)}
+              ${participantListHtml(date, teamParticipants, friday.number ? confirmedTokens : null)}
 
               <p class="muted" style="margin-top: 1rem">Guests</p>
               ${participantListHtml(date, guestParticipants)}
@@ -157,11 +165,13 @@
       if (showLoading) {
         content.innerHTML = `<p class="muted">Loading&hellip;</p>`;
       }
-      const [dancers, attendanceMap, absencesByToken] = await Promise.all([
+      const [dancers, attendanceMap, statusByToken] = await Promise.all([
         listAllDancers(),
         listCalendarAttendance(),
-        listAllTeamAbsences(),
+        listAllTeamStatus(),
       ]);
+      const absencesByToken = Object.fromEntries(Object.entries(statusByToken).map(([t, v]) => [t, v.absences]));
+      const confirmedByDate = {};
       const dancerByToken = new Map(dancers.map((d) => [d.id, d]));
       const teamTokens = dancers.filter((d) => d.inTeam).map((d) => d.id);
 
@@ -190,6 +200,9 @@
           .sort((a, b) => a.dancer.name.localeCompare(b.dancer.name));
         effective[date] = (attendanceMap[date]?.participants ?? teamTokens).filter((t) => !absentTokens.includes(t));
         effectiveNotes[date] = attendanceMap[date]?.notes ?? "";
+        confirmedByDate[date] = new Set(
+          Object.keys(statusByToken).filter((t) => statusByToken[t].confirmed.includes(date))
+        );
       });
 
       const teamMembers = dancers.filter((d) => d.inTeam).sort((a, b) => a.name.localeCompare(b.name));
@@ -204,8 +217,9 @@
                     ? teamMembers
                         .map((d) => {
                           const count = Object.keys(absencesByToken[d.id] || {}).length;
+                          const confirmedCount = statusByToken[d.id]?.confirmed.length || 0;
                           return `<div style="margin-bottom:0.9rem">
-                            <div>${escapeHtml(d.name)} <span class="muted">&middot; absences ${count} / ${MAX_TEAM_ABSENCES}</span></div>
+                            <div>${escapeHtml(d.name)} <span class="muted">&middot; confirmed ${confirmedCount} &middot; absences ${count} / ${MAX_TEAM_ABSENCES}</span></div>
                             <div class="nominator-add-row" style="margin-top:0.3rem">
                               <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
                               <button class="secondary" data-copy-link="${escapeHtml(teamUrl(d.id))}">Copy</button>
@@ -232,7 +246,7 @@
                   .map((f) =>
                     f.offReason
                       ? offFridayRow(f)
-                      : fridayCard(f, effective[f.date], effectiveNotes[f.date], dancerByToken, dancers, openDates.has(f.date), absenteesByDate[f.date])
+                      : fridayCard(f, effective[f.date], effectiveNotes[f.date], dancerByToken, dancers, openDates.has(f.date), absenteesByDate[f.date], confirmedByDate[f.date])
                   )
                   .join("")}
               </div>

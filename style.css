@@ -708,6 +708,77 @@ select:focus {
   text-align: center;
 }
 
+.stats-row--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.stats-row--2 .card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+  .stats-row.stats-row--2 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.stat-number--green {
+  color: var(--success);
+}
+
+.season-row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* On phones the buttons go under the date, side by side, so Confirm stays on the left. */
+@media (max-width: 480px) {
+  .season-row-main {
+    flex-wrap: wrap;
+  }
+  .season-row-buttons {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+  .season-row-buttons button {
+    flex: 1;
+    padding: 0.6rem 0.8rem;
+  }
+}
+
+button.confirm-button {
+  background: transparent;
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+button.confirm-button:hover {
+  background: rgba(127, 191, 143, 0.12);
+}
+
+button.confirm-button.is-confirmed {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #ffffff;
+}
+
+.confirmed-tag {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--success);
+  white-space: nowrap;
+}
+
+.unconfirmed-tag {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .absence-counter.is-full .stat-number {
   color: var(--red-hover);
 }
