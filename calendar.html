@@ -13,7 +13,7 @@
       <span id="who"></span>
     </nav>
     <h1>Team calendar</h1>
-    <p class="muted">Friday sessions only, 18 Sep &ndash; 27 Nov 2026.</p>
+    <p class="muted" id="season-nav"></p>
     <div id="content">
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -29,8 +29,16 @@
       listCalendarAttendance,
       setFridayAttendance,
       setFridayNotes,
+      listAllTeamAbsences,
+      removeTeamAbsence,
     } from "./js/data.js";
-    import { escapeHtml, listFridays, formatFridayLabel, formatMonthLabel } from "./js/util.js";
+    import { teamUrl } from "./js/dancer-row.js";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, formatFridayLabel, formatMonthLabel } from "./js/util.js";
+
+    const season = SEASONS.find((s) => s.id === getQueryParam("season")) || SEASONS[0];
+    document.getElementById("season-nav").innerHTML = `${escapeHtml(season.label)} &middot; ${SEASONS.filter((s) => s !== season)
+      .map((s) => `<a href="calendar.html?season=${s.id}">${escapeHtml(s.label)}</a>`)
+      .join(" &middot; ")}`;
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");
@@ -58,7 +66,29 @@
         .join("")}</ul>`;
     }
 
-    function fridayCard(date, participantTokens, notes, dancerByToken, allDancers, isOpen) {
+    function absentListHtml(date, absentees) {
+      if (!absentees.length) return `<p class="muted">Nobody.</p>`;
+      return `<ul class="nominator-list absent-list">${absentees
+        .map(
+          ({ dancer, reason }) => `<li>
+            <span>${escapeHtml(dancer.name)}<span class="absence-note">${escapeHtml(reason)}</span></span>
+            <button class="secondary icon-button" data-remove-absence="${date}" data-token="${escapeHtml(dancer.id)}" aria-label="Remove ${escapeHtml(dancer.name)}'s absence" title="Remove absence">&times;</button>
+          </li>`
+        )
+        .join("")}</ul>`;
+    }
+
+    function offFridayRow(friday) {
+      return `
+        <div class="friday-row friday-row--off" data-date="${friday.date}">
+          <span class="friday-date">${formatFridayLabel(friday.date)}</span>
+          <span class="friday-count">No session &middot; ${escapeHtml(friday.offReason)}</span>
+        </div>
+      `;
+    }
+
+    function fridayCard(friday, participantTokens, notes, dancerByToken, allDancers, isOpen, absentees) {
+      const date = friday.date;
       const participants = participantTokens.map((t) => dancerByToken.get(t)).filter(Boolean);
       const teamParticipants = participants.filter((d) => d.inTeam);
       const guestParticipants = participants.filter((d) => !d.inTeam);
@@ -71,8 +101,8 @@
         <div class="friday-row" data-date="${date}">
           <details${isOpen ? " open" : ""}>
             <summary>
-              <span class="friday-date">${formatFridayLabel(date)}</span>
-              <span class="friday-count">Team members: ${teamParticipants.length} &middot; Guests: ${guestParticipants.length}</span>
+              <span class="friday-date">${friday.number ? `#${friday.number} &middot; ` : ""}${formatFridayLabel(date)}</span>
+              <span class="friday-count">Team members: ${teamParticipants.length} &middot; Guests: ${guestParticipants.length}${absentees.length ? ` &middot; Absent: ${absentees.length}` : ""}</span>
               <span class="role-counts">L ${leaders} &middot; F ${followers} &middot; LF ${both}</span>
             </summary>
             <div class="details-body">
@@ -81,6 +111,9 @@
 
               <p class="muted" style="margin-top: 1rem">Guests</p>
               ${participantListHtml(date, guestParticipants)}
+
+              <p class="muted" style="margin-top: 1rem">Absent (marked by the team member)</p>
+              ${absentListHtml(date, absentees)}
 
               <div class="nominator-add-row">
                 <input
@@ -119,41 +152,89 @@
           .filter((row) => row.querySelector("details")?.open)
           .map((row) => row.dataset.date)
       );
+      if (content.querySelector("[data-team-links]")?.open) openDates.add("team-links");
 
       if (showLoading) {
         content.innerHTML = `<p class="muted">Loading&hellip;</p>`;
       }
-      const [dancers, attendanceMap] = await Promise.all([listAllDancers(), listCalendarAttendance()]);
+      const [dancers, attendanceMap, absencesByToken] = await Promise.all([
+        listAllDancers(),
+        listCalendarAttendance(),
+        listAllTeamAbsences(),
+      ]);
       const dancerByToken = new Map(dancers.map((d) => [d.id, d]));
       const teamTokens = dancers.filter((d) => d.inTeam).map((d) => d.id);
 
-      const fridays = listFridays();
+      const fridays = season.fridays;
       const months = [];
-      fridays.forEach((date) => {
-        const label = formatMonthLabel(date);
+      fridays.forEach((friday) => {
+        const label = formatMonthLabel(friday.date);
         let group = months.find((m) => m.label === label);
         if (!group) {
-          group = { label, dates: [] };
+          group = { label, fridays: [] };
           months.push(group);
         }
-        group.dates.push(date);
+        group.fridays.push(friday);
       });
 
+      // A team member's own absence takes them off that Friday, whatever the attendance
+      // list says; removing the absence (x) puts them back.
       const effective = {};
       const effectiveNotes = {};
-      fridays.forEach((date) => {
-        effective[date] = attendanceMap[date]?.participants ?? teamTokens;
+      const absenteesByDate = {};
+      fridays.forEach(({ date }) => {
+        const absentTokens = Object.keys(absencesByToken).filter((t) => absencesByToken[t][date] !== undefined);
+        absenteesByDate[date] = absentTokens
+          .map((t) => ({ dancer: dancerByToken.get(t), reason: absencesByToken[t][date] }))
+          .filter((a) => a.dancer)
+          .sort((a, b) => a.dancer.name.localeCompare(b.dancer.name));
+        effective[date] = (attendanceMap[date]?.participants ?? teamTokens).filter((t) => !absentTokens.includes(t));
         effectiveNotes[date] = attendanceMap[date]?.notes ?? "";
       });
 
+      const teamMembers = dancers.filter((d) => d.inTeam).sort((a, b) => a.name.localeCompare(b.name));
+      const teamLinksCard = season.fridays.some((f) => f.number)
+        ? `
+          <div class="card">
+            <details${openDates.has("team-links") ? " open" : ""} data-team-links>
+              <summary><span class="friday-date">Team member links</span> <span class="friday-count">personal pages for marking absences</span></summary>
+              <div class="details-body">
+                ${
+                  teamMembers.length
+                    ? teamMembers
+                        .map((d) => {
+                          const count = Object.keys(absencesByToken[d.id] || {}).length;
+                          return `<div style="margin-bottom:0.9rem">
+                            <div>${escapeHtml(d.name)} <span class="muted">&middot; absences ${count} / ${MAX_TEAM_ABSENCES}</span></div>
+                            <div class="nominator-add-row" style="margin-top:0.3rem">
+                              <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
+                              <button class="secondary" data-copy-link="${escapeHtml(teamUrl(d.id))}">Copy</button>
+                            </div>
+                          </div>`;
+                        })
+                        .join("")
+                    : `<p class="muted">Nobody is in the team yet.</p>`
+                }
+              </div>
+            </details>
+          </div>`
+        : "";
+
       content.innerHTML = `
         ${MOCK_MODE ? `<div class="notice info">Local preview mode: showing mock data, nothing is saved.</div>` : ""}
+        ${teamLinksCard}
         ${months
           .map(
             (month) => `
               <div class="card">
                 <h2 style="font-size:1.2rem">${month.label}</h2>
-                ${month.dates.map((date) => fridayCard(date, effective[date], effectiveNotes[date], dancerByToken, dancers, openDates.has(date))).join("")}
+                ${month.fridays
+                  .map((f) =>
+                    f.offReason
+                      ? offFridayRow(f)
+                      : fridayCard(f, effective[f.date], effectiveNotes[f.date], dancerByToken, dancers, openDates.has(f.date), absenteesByDate[f.date])
+                  )
+                  .join("")}
               </div>
             `
           )
@@ -183,6 +264,23 @@
           btn.disabled = true;
           await setFridayAttendance(date, updated);
           renderCalendar({ showLoading: false });
+        });
+      });
+      content.querySelectorAll("[data-remove-absence]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const date = btn.dataset.removeAbsence;
+          const name = dancerByToken.get(btn.dataset.token)?.name || "this person";
+          if (!confirm(`Remove ${name}'s absence on ${formatFridayLabel(date)}?`)) return;
+          btn.disabled = true;
+          await removeTeamAbsence(btn.dataset.token, date);
+          renderCalendar({ showLoading: false });
+        });
+      });
+      content.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(btn.dataset.copyLink);
+          btn.textContent = "Copied";
+          setTimeout(() => (btn.textContent = "Copy"), 1500);
         });
       });
       content.querySelectorAll("[data-save-friday-notes]").forEach((btn) => {

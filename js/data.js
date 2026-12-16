@@ -12,6 +12,11 @@ const mockNameChangeLog = [];
 // Ephemeral, mock-mode-only calendar attendance store: { [date]: string[] of tokens }.
 const mockCalendarAttendance = {};
 
+// Ephemeral, mock-mode-only team absences: { [token]: { [date]: reason } }.
+const mockTeamAbsences = {
+  midcount1: { "2027-01-22": "Work trip to Tampere" },
+};
+
 const SDK = "https://www.gstatic.com/firebasejs/10.13.2";
 
 export const MOCK_MODE = !isConfigured;
@@ -489,6 +494,50 @@ export async function setFridayNotes(date, notes) {
   }
   const { db, firestore } = await getFirebase();
   await firestore.setDoc(firestore.doc(db, "calendarAttendance", date), { notes: value }, { merge: true });
+}
+
+// Team absences: one doc per team member, keyed by their dancer token (the token is the
+// "login", same as invite links): { absences: { "YYYY-MM-DD": reason }, updatedAt }.
+// Saved whole (no merge) so a cancelled absence actually disappears from the map.
+export async function getTeamAbsences(token) {
+  if (MOCK_MODE) {
+    return { ...(mockTeamAbsences[token] || {}) };
+  }
+  const { db, firestore } = await getFirebase();
+  const snap = await firestore.getDoc(firestore.doc(db, "teamAbsences", token));
+  return snap.exists() ? { ...(snap.data().absences || {}) } : {};
+}
+
+export async function saveTeamAbsences(token, absences) {
+  if (MOCK_MODE) {
+    mockTeamAbsences[token] = { ...absences };
+    return;
+  }
+  const { db, firestore } = await getFirebase();
+  await firestore.setDoc(firestore.doc(db, "teamAbsences", token), {
+    absences,
+    updatedAt: firestore.serverTimestamp(),
+  });
+}
+
+// Admin only: { [token]: { [date]: reason } } for every team member who marked anything.
+export async function listAllTeamAbsences() {
+  if (MOCK_MODE) {
+    return JSON.parse(JSON.stringify(mockTeamAbsences));
+  }
+  const { db, firestore } = await getFirebase();
+  const snap = await firestore.getDocs(firestore.collection(db, "teamAbsences"));
+  const result = {};
+  snap.docs.forEach((d) => {
+    result[d.id] = d.data().absences || {};
+  });
+  return result;
+}
+
+export async function removeTeamAbsence(token, date) {
+  const absences = await getTeamAbsences(token);
+  delete absences[date];
+  await saveTeamAbsences(token, absences);
 }
 
 export async function deleteDancer(token, nameKey) {

@@ -702,6 +702,123 @@ select:focus {
   white-space: nowrap;
 }
 
+/* ---------- Team calendar for team members (team.html) + season rows ---------- */
+
+.absence-counter {
+  text-align: center;
+}
+
+.absence-counter.is-full .stat-number {
+  color: var(--red-hover);
+}
+
+.season-row {
+  border-top: 1px solid var(--border);
+  padding: 0.85rem 0;
+}
+
+.season-row:first-of-type {
+  border-top: none;
+  padding-top: 0.25rem;
+}
+
+.season-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.season-row-main button {
+  white-space: nowrap;
+}
+
+.session-number {
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--gold-soft);
+}
+
+.season-row-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.season-row.is-off {
+  opacity: 0.45;
+}
+
+.season-row.is-off .session-number {
+  color: var(--text-muted);
+}
+
+.absent-badge {
+  background: var(--red-deep);
+}
+
+.absence-reason {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--red);
+  background: rgba(212, 0, 31, 0.08);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.absence-form {
+  margin-top: 0.6rem;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal {
+  max-width: 420px;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--red);
+  border-radius: 14px;
+  padding: 1.5rem;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.modal p {
+  margin-top: 0;
+}
+
+.modal .actions {
+  justify-content: flex-end;
+}
+
+.friday-row--off {
+  opacity: 0.5;
+}
+
+.absent-list li {
+  align-items: flex-start;
+}
+
+.absent-list .absence-note {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
 /* ---------- Homepage hero: Medusa sphere portrait (js/hero-medusa.js) ---------- */
 
 .hero {

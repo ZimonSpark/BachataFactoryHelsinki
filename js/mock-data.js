@@ -23,6 +23,7 @@ export const mockDancers = new Map([
       sentNominationCount: 2,
       sentNominatedNames: ["Elena Kovac", "Tomas Virtanen"],
       approvedAt: daysAgo(6),
+      inTeam: true,
     },
   ],
   [
@@ -37,6 +38,7 @@ export const mockDancers = new Map([
       sentNominationCount: 7,
       sentNominatedNames: ["A", "B", "C", "D", "E", "F", "G"],
       approvedAt: daysAgo(4),
+      inTeam: true,
     },
   ],
   [

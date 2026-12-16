@@ -97,6 +97,43 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Team absences, one doc per team member keyed by their dancer token (team.html).
+    // Like invite links, holding the token is the login. A team member may write their
+    // own doc only before the deadline (Fri 1 Jan 2027 23:59 Helsinki = 2027-01-01T22:00Z),
+    // at most 3 absences, only on session Fridays, each with a reason of 1-500 chars.
+    // Mirrored in js/util.js (ABSENCE_DATES, MAX_TEAM_ABSENCES, ABSENCE_DEADLINE_MS).
+    match /teamAbsences/{token} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() || isTeamSelfAbsenceWrite(token);
+      allow delete: if isAdmin();
+
+      function isReason(v) {
+        return v is string && v.size() > 0 && v.size() <= 500;
+      }
+
+      function isTeamSelfAbsenceWrite(token) {
+        let d = request.resource.data;
+        let dancer = get(/databases/$(database)/documents/dancers/$(token));
+        let vals = d.absences.values();
+        return request.time < timestamp.value(1798840800000)
+          && exists(/databases/$(database)/documents/dancers/$(token))
+          && dancer.data.get('inTeam', false) == true
+          && d.keys().hasOnly(['absences', 'updatedAt'])
+          && d.updatedAt == request.time
+          && d.absences is map
+          && d.absences.size() <= 3
+          && d.absences.keys().hasOnly([
+               '2027-01-15', '2027-01-22', '2027-01-29', '2027-02-19',
+               '2027-03-05', '2027-03-12', '2027-03-19',
+               '2027-04-09', '2027-04-16', '2027-04-23'
+             ])
+          && (vals.size() < 1 || isReason(vals[0]))
+          && (vals.size() < 2 || isReason(vals[1]))
+          && (vals.size() < 3 || isReason(vals[2]));
+      }
+    }
+
     // Maps a normalized name to the dancer token for that person, so a nominator can check
     // "has this person already been nominated?" with a plain get() — without needing
     // list/query access to the dancers collection (which would let anyone enumerate every

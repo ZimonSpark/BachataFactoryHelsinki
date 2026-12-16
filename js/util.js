@@ -80,6 +80,50 @@ export function listFridays(startStr = CALENDAR_START, endStr = CALENDAR_END) {
   return fridays;
 }
 
+// Team calendar seasons. Every Friday of a season is listed; a Friday with `offReason`
+// has no Bachata Factory Helsinki session (shown greyed out, no attendance/absences).
+export const SEASON_SPRING_2027 = {
+  id: "spring2027",
+  label: "Spring 2027",
+  fridays: [
+    { date: "2027-01-15", number: 1 },
+    { date: "2027-01-22", number: 2 },
+    { date: "2027-01-29", number: 3 },
+    { date: "2027-02-05", offReason: "Bachata Gala Helsinki" },
+    { date: "2027-02-12", offReason: "Valentine's weekend" },
+    { date: "2027-02-19", number: 4 },
+    { date: "2027-02-26", offReason: "Stockholm Bachata" },
+    { date: "2027-03-05", number: 5 },
+    { date: "2027-03-12", number: 6 },
+    { date: "2027-03-19", number: 7 },
+    { date: "2027-03-26", offReason: "Good Friday, Easter" },
+    { date: "2027-04-02", offReason: "Competitor party" },
+    { date: "2027-04-09", number: 8 },
+    { date: "2027-04-16", number: 9 },
+    { date: "2027-04-23", number: 10 },
+  ],
+};
+
+export const SEASON_AUTUMN_2026 = {
+  id: "autumn2026",
+  label: "Autumn 2026",
+  fridays: listFridays().map((date) => ({ date })),
+};
+
+export const SEASONS = [SEASON_SPRING_2027, SEASON_AUTUMN_2026];
+
+// Team absences (team.html). Mirrored in firestore.rules (date list, max count, deadline):
+// change both together. Deadline = Fri 1 Jan 2027 23:59 Helsinki time (EET, +02:00).
+export const MAX_TEAM_ABSENCES = 3;
+export const ABSENCE_DEADLINE_MS = new Date("2027-01-02T00:00:00+02:00").getTime();
+export const ABSENCE_DATES = SEASON_SPRING_2027.fridays.filter((f) => !f.offReason).map((f) => f.date);
+
+// "Fri 15.01"
+export function formatFridayShort(dateStr) {
+  const [, mm, dd] = dateStr.split("-");
+  return `Fri ${dd}.${mm}`;
+}
+
 // "Friday, 18 September 2026"
 export function formatFridayLabel(dateStr) {
   return new Date(`${dateStr}T12:00:00Z`).toLocaleDateString("en-GB", {

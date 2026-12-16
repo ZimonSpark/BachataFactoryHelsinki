@@ -27,6 +27,10 @@ export function inviteUrl(token) {
   return `${location.origin}/invite.html?t=${encodeURIComponent(token)}`;
 }
 
+export function teamUrl(token) {
+  return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
+}
+
 export function adminCountdownText(deadlineMs, sentCount) {
   const remaining = formatCountdown(deadlineMs);
   if (!remaining) {
@@ -111,6 +115,7 @@ export function dancerRow(d) {
             <button class="secondary" data-save-contact="${escapeHtml(d.id)}" aria-label="Save contact">Save</button>
           </div>
           <p class="invite-link">${inviteUrl(d.id)}</p>
+          ${d.inTeam ? `<p class="muted" style="margin:0.4rem 0 0.2rem">Team calendar link (absences)</p><p class="invite-link">${teamUrl(d.id)}</p>` : ""}
 
           <label for="nomInput-${escapeHtml(d.id)}">Nominator name</label>
           <div class="nominator-add-row">

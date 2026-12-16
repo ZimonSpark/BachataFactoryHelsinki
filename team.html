@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Team calendar · Bachata Factory Helsinki</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <div id="content">
+      <p class="muted">Loading your calendar&hellip;</p>
+    </div>
+  </main>
+
+  <div id="modal" class="modal-backdrop" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-text">
+      <p id="modal-text"></p>
+      <div class="actions">
+        <button id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getDancerByToken, getTeamAbsences, saveTeamAbsences } from "./js/data.js";
+    import {
+      escapeHtml,
+      getQueryParam,
+      SEASON_SPRING_2027,
+      MAX_TEAM_ABSENCES,
+      ABSENCE_DEADLINE_MS,
+      formatFridayShort,
+      formatFridayLabel,
+      formatMonthLabel,
+    } from "./js/util.js";
+
+    const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
+
+    const content = document.getElementById("content");
+    const modal = document.getElementById("modal");
+    const token = getQueryParam("t");
+
+    let dancer = null;
+    let absences = {};
+    let editingDate = null; // date whose reason box is open
+    let errorMessage = "";
+
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) location.reload();
+    });
+
+    function showModal(text) {
+      document.getElementById("modal-text").textContent = text;
+      modal.hidden = false;
+      document.getElementById("modal-ok").focus();
+    }
+    function hideModal() {
+      modal.hidden = true;
+    }
+    document.getElementById("modal-ok").addEventListener("click", hideModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) hideModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) hideModal();
+    });
+
+    const isLocked = () => Date.now() >= ABSENCE_DEADLINE_MS;
+    const absenceCount = () => Object.keys(absences).length;
+
+    function renderNotFound() {
+      content.innerHTML = `
+        <h1>Team calendar</h1>
+        <div class="notice error">
+          This link isn't valid for the team calendar. In need, contact Simon.
+        </div>
+      `;
+    }
+
+    function sessionRow(friday) {
+      const { date, number } = friday;
+      const reason = absences[date];
+      const absent = reason !== undefined;
+      const editing = editingDate === date;
+      const locked = isLocked();
+
+      let side = "";
+      if (absent) side = `<span class="badge absent-badge">Absent</span>`;
+      else if (!locked && !editing) side = `<button class="secondary" data-mark="${date}">Mark absence</button>`;
+
+      let body = "";
+      if (editing) {
+        body = `
+          <div class="absence-form">
+            <label for="reason-${date}">Why can't you make it on ${escapeHtml(formatFridayLabel(date))}?</label>
+            <textarea id="reason-${date}" rows="3" maxlength="500" placeholder="Write the reason for your absence">${escapeHtml(reason || "")}</textarea>
+            ${errorMessage ? `<div class="notice error" style="margin-top:0.6rem">${escapeHtml(errorMessage)}</div>` : ""}
+            <div class="actions">
+              <button data-save="${date}">${absent ? "Save reason" : "Save absence"}</button>
+              <button class="secondary" data-close="${date}">Cancel</button>
+            </div>
+          </div>
+        `;
+      } else if (absent) {
+        body = `
+          <p class="absence-reason">${escapeHtml(reason)}</p>
+          ${
+            locked
+              ? ""
+              : `<div class="actions">
+                  <button class="secondary" data-edit="${date}">Edit reason</button>
+                  <button class="secondary" data-cancel-absence="${date}">Cancel absence</button>
+                </div>`
+          }
+        `;
+      }
+
+      return `
+        <div class="season-row${absent ? " is-absent" : ""}" data-date="${date}">
+          <div class="season-row-main">
+            <div>
+              <span class="friday-date">${formatFridayShort(date)}</span>
+              <span class="session-number">#${number}</span>
+              <div class="season-row-sub">Bachata Factory Helsinki</div>
+            </div>
+            ${side}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    function offRow(friday) {
+      return `
+        <div class="season-row is-off" data-date="${friday.date}">
+          <div class="season-row-main">
+            <div>
+              <span class="friday-date">${formatFridayShort(friday.date)}</span>
+              <span class="session-number">free</span>
+              <div class="season-row-sub">No session &middot; ${escapeHtml(friday.offReason)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const count = absenceCount();
+      const locked = isLocked();
+      const firstName = (dancer.name || "").split(" ")[0];
+
+      const months = [];
+      SEASON_SPRING_2027.fridays.forEach((f) => {
+        const label = formatMonthLabel(f.date);
+        let group = months.find((m) => m.label === label);
+        if (!group) {
+          group = { label, fridays: [] };
+          months.push(group);
+        }
+        group.fridays.push(f);
+      });
+
+      content.innerHTML = `
+        <h1>Team calendar</h1>
+        <p class="tagline tagline--tight">Hi ${escapeHtml(firstName)}! Here are the Bachata Factory Helsinki Fridays for ${SEASON_SPRING_2027.label}.</p>
+
+        <div class="card absence-counter${count >= MAX_TEAM_ABSENCES ? " is-full" : ""}">
+          <span class="stat-number">${count} / ${MAX_TEAM_ABSENCES}</span>
+          <span class="stat-label">absences marked</span>
+        </div>
+
+        ${
+          locked
+            ? `<div class="notice error" style="margin-bottom:1rem">The deadline to mark absences has passed. In need, contact Simon.</div>`
+            : `<div class="notice info" style="margin-bottom:1rem">You can mark, edit or cancel absences until Friday 1 January 2027 at 23:59. You can have at most ${MAX_TEAM_ABSENCES} absences.</div>`
+        }
+
+        ${months
+          .map(
+            (m) => `
+              <div class="card">
+                <h2 style="font-size:1.2rem">${m.label}</h2>
+                ${m.fridays.map((f) => (f.offReason ? offRow(f) : sessionRow(f))).join("")}
+              </div>
+            `
+          )
+          .join("")}
+      `;
+
+      content.querySelectorAll("[data-mark]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          if (absenceCount() >= MAX_TEAM_ABSENCES) {
+            showModal(MAX_MESSAGE);
+            return;
+          }
+          openEditor(btn.dataset.mark);
+        })
+      );
+      content.querySelectorAll("[data-edit]").forEach((btn) =>
+        btn.addEventListener("click", () => openEditor(btn.dataset.edit))
+      );
+      content.querySelectorAll("[data-close]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          editingDate = null;
+          errorMessage = "";
+          render();
+        })
+      );
+      content.querySelectorAll("[data-save]").forEach((btn) =>
+        btn.addEventListener("click", () => saveAbsence(btn.dataset.save, btn))
+      );
+      content.querySelectorAll("[data-cancel-absence]").forEach((btn) =>
+        btn.addEventListener("click", () => cancelAbsence(btn.dataset.cancelAbsence, btn))
+      );
+    }
+
+    function openEditor(date) {
+      editingDate = date;
+      errorMessage = "";
+      render();
+      document.getElementById(`reason-${date}`)?.focus();
+    }
+
+    function saveErrorText(err) {
+      if (isLocked()) return "The deadline to mark absences has passed. In need, contact Simon.";
+      return `Couldn't save: ${err.message}`;
+    }
+
+    async function saveAbsence(date, btn) {
+      const textarea = document.getElementById(`reason-${date}`);
+      const reason = textarea.value.trim();
+      if (!reason) {
+        errorMessage = "Please write the reason for your absence.";
+        render();
+        document.getElementById(`reason-${date}`)?.focus();
+        return;
+      }
+      const updated = { ...absences, [date]: reason };
+      if (Object.keys(updated).length > MAX_TEAM_ABSENCES) {
+        editingDate = null;
+        render();
+        showModal(MAX_MESSAGE);
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await saveTeamAbsences(token, updated);
+        absences = updated;
+        editingDate = null;
+        errorMessage = "";
+      } catch (err) {
+        errorMessage = saveErrorText(err);
+      }
+      render();
+    }
+
+    async function cancelAbsence(date, btn) {
+      if (!confirm(`Cancel your absence on ${formatFridayLabel(date)}?`)) return;
+      const updated = { ...absences };
+      delete updated[date];
+      btn.disabled = true;
+      try {
+        await saveTeamAbsences(token, updated);
+        absences = updated;
+        render();
+      } catch (err) {
+        render();
+        showModal(saveErrorText(err));
+      }
+    }
+
+    if (!token) {
+      renderNotFound();
+    } else {
+      Promise.all([getDancerByToken(token), getTeamAbsences(token)])
+        .then(([d, a]) => {
+          if (!d || !d.inTeam) {
+            renderNotFound();
+            return;
+          }
+          dancer = d;
+          absences = a;
+          render();
+        })
+        .catch(() => renderNotFound());
+    }
+  </script>
+</body>
+</html>
