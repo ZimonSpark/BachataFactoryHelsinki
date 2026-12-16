@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team calendar · Bachata Factory Helsinki</title>
-  <link rel="stylesheet" href="style.css?v=20261216" />
+  <link rel="stylesheet" href="style.css?v=20261216b" />
 </head>
 <body>
   <main class="page">
@@ -13,7 +13,7 @@
       <span id="who"></span>
     </nav>
     <h1>Team calendar</h1>
-    <p class="muted" id="season-nav"></p>
+    <nav class="season-switch" id="season-nav" aria-label="Season"></nav>
     <div id="content">
       <p class="muted">Loading&hellip;</p>
     </div>
@@ -49,9 +49,13 @@
     }
 
     const season = SEASONS.find((s) => s.id === getQueryParam("season")) || SEASONS[0];
-    document.getElementById("season-nav").innerHTML = `${escapeHtml(season.label)} &middot; ${SEASONS.filter((s) => s !== season)
-      .map((s) => `<a href="calendar.html?season=${s.id}">${escapeHtml(s.label)}</a>`)
-      .join(" &middot; ")}`;
+    // Seasons always in the same order (newest first = default, on the left); only the
+    // highlight moves when switching.
+    document.getElementById("season-nav").innerHTML = SEASONS.map((s) =>
+      s === season
+        ? `<span class="season-tab is-active" aria-current="page">${escapeHtml(s.label)}</span>`
+        : `<a class="season-tab" href="calendar.html${s === SEASONS[0] ? "" : `?season=${s.id}`}">${escapeHtml(s.label)}</a>`
+    ).join("");
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");
