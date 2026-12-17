@@ -53,6 +53,8 @@ export const mockDancers = new Map([
       sentNominationCount: 10,
       sentNominatedNames: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
       approvedAt: daysAgo(3),
+      invitedToTeam: true,
+      pastTeam: true,
     },
   ],
   [

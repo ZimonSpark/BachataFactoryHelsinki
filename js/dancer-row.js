@@ -19,7 +19,8 @@ import {
   setRole,
   setWaitingList,
   setPastTeam,
-} from "./data.js?v=20261217b";
+  setInvitedToTeam,
+} from "./data.js?v=20261217c";
 
 export function inviteUrl(token) {
   // Built from a fixed root path rather than the current URL — admin pages can be
@@ -116,7 +117,7 @@ export function dancerRow(d) {
             <button class="secondary" data-save-contact="${escapeHtml(d.id)}" aria-label="Save contact">Save</button>
           </div>
           <p class="invite-link">${inviteUrl(d.id)}</p>
-          ${d.inTeam ? `<p class="muted" style="margin:0.4rem 0 0.2rem">Team calendar link (absences)</p><p class="invite-link">${teamUrl(d.id)}</p>` : ""}
+          ${d.inTeam || d.invitedToTeam ? `<p class="muted" style="margin:0.4rem 0 0.2rem">Team calendar link (confirmations &amp; absences)</p><p class="invite-link">${teamUrl(d.id)}</p>` : ""}
 
           <label for="nomInput-${escapeHtml(d.id)}">Nominator name</label>
           <div class="nominator-add-row">
@@ -154,8 +155,9 @@ export function dancerRow(d) {
 
           ${
             approved
-              ? `<div class="actions">
+              ? `<div class="actions" style="flex-wrap:wrap">
                   <button class="team-toggle${inTeam ? " in-team" : ""}" data-toggle-team="${escapeHtml(d.id)}">${inTeam ? "&#10003; Team" : "Team"}</button>
+                  <button class="team-toggle${d.invitedToTeam ? " in-team" : ""}" data-toggle-invited="${escapeHtml(d.id)}" title="Invited to the team for the coming season: joins the team when they send their answers">${d.invitedToTeam ? "&#10003; Invited to team" : "Invited to team"}</button>
                   <button class="team-toggle${d.pastTeam ? " in-team" : ""}" data-toggle-past-team="${escapeHtml(d.id)}" title="Has been a team member in a past season">${d.pastTeam ? "&#10003; Past team" : "Past team"}</button>
                 </div>`
               : ""
@@ -183,6 +185,14 @@ export function wireDancerRowHandlers(container, refresh) {
       const nowInTeam = !btn.classList.contains("in-team");
       btn.disabled = true;
       await setInTeam(btn.dataset.toggleTeam, nowInTeam);
+      refresh();
+    });
+  });
+  container.querySelectorAll("[data-toggle-invited]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const nowInvited = !btn.classList.contains("in-team");
+      btn.disabled = true;
+      await setInvitedToTeam(btn.dataset.toggleInvited, nowInvited);
       refresh();
     });
   });

@@ -823,6 +823,34 @@ button.confirm-button.is-confirmed {
   color: var(--text-muted);
 }
 
+.confirmed-badge {
+  background: var(--green-deep);
+}
+
+.total-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.total-amount {
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.send-card .notice {
+  margin-top: 0.25rem;
+}
+
+button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .absent-badge {
   background: var(--red-deep);
 }

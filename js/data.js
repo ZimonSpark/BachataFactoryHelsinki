@@ -14,7 +14,11 @@ const mockCalendarAttendance = {};
 
 // Ephemeral, mock-mode-only team status: { [token]: { absences, confirmed } }.
 const mockTeamStatus = {
-  midcount1: { absences: { "2027-01-22": "Work trip to Tampere" }, confirmed: ["2027-01-15"] },
+  midcount1: {
+    absences: { "2027-01-22": "Work trip to Tampere" },
+    confirmed: ["2027-01-15"],
+    submitted: { absences: { "2027-01-22": "Work trip to Tampere" }, confirmed: ["2027-01-15"], at: "2026-12-16T18:00:00Z" },
+  },
 };
 
 const SDK = "https://www.gstatic.com/firebasejs/10.13.2";
@@ -438,9 +442,10 @@ export async function setFlaggedRed(token, flagged) {
 
 // Moves an approved dancer between the "Nominated dancers" and "Dancers in the team"
 // sections on the admin dashboard.
-// Team and Past team are either/or: switching one on switches the other off (both may be off).
+// Team is either/or with Past team and with Invited to team: switching Team on switches
+// both off. All may be off.
 export async function setInTeam(token, inTeam) {
-  const changes = inTeam ? { inTeam: true, pastTeam: false } : { inTeam: false };
+  const changes = inTeam ? { inTeam: true, pastTeam: false, invitedToTeam: false } : { inTeam: false };
   if (MOCK_MODE) {
     Object.assign(mockDancers.get(token), changes);
     return;
@@ -453,6 +458,19 @@ export async function setInTeam(token, inTeam) {
 // Either/or with inTeam: switching it on takes the dancer out of the current team.
 export async function setPastTeam(token, pastTeam) {
   const changes = pastTeam ? { pastTeam: true, inTeam: false } : { pastTeam: false };
+  if (MOCK_MODE) {
+    Object.assign(mockDancers.get(token), changes);
+    return;
+  }
+  const { db, firestore } = await getFirebase();
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), changes);
+}
+
+// "Invited to the team" for the coming season: gets a team.html link, and joins the team
+// automatically when they press the final Send there. Either/or with Team (switching it on
+// takes them out of the current team); can be on together with Past team (re-invited).
+export async function setInvitedToTeam(token, invitedToTeam) {
+  const changes = invitedToTeam ? { invitedToTeam: true, inTeam: false } : { invitedToTeam: false };
   if (MOCK_MODE) {
     Object.assign(mockDancers.get(token), changes);
     return;
@@ -512,10 +530,29 @@ export async function setFridayNotes(date, notes) {
 
 // Team status: one doc per team member in teamAbsences, keyed by their dancer token (the
 // token is the "login", same as invite links):
-//   { absences: { "YYYY-MM-DD": reason }, confirmed: ["YYYY-MM-DD", ...], updatedAt }
-// Saved whole (no merge) so a cancelled absence / confirmation actually disappears.
-function normalizeTeamStatus(data) {
+//   { absences: { "YYYY-MM-DD": reason }, confirmed: ["YYYY-MM-DD", ...],   <- draft
+//     submitted: { absences, confirmed, at },                               <- last sent
+//     updatedAt }
+// The draft saves on every click; only `submitted` (set by the "Send" button on
+// team.html) reaches the admin calendar. Saved whole (no merge) so a cancelled absence /
+// confirmation actually disappears; `submitted` is carried through unchanged.
+function normalizeAnswers(data) {
   return { absences: { ...(data?.absences || {}) }, confirmed: [...(data?.confirmed || [])] };
+}
+
+function normalizeTeamStatus(data) {
+  const s = data?.submitted;
+  return {
+    ...normalizeAnswers(data),
+    submitted: s ? { ...normalizeAnswers(s), at: s.at ?? null } : null,
+  };
+}
+
+// Firestore Timestamp / ISO string / Date -> Date (or null).
+export function toDate(value) {
+  if (!value) return null;
+  if (typeof value.toDate === "function") return value.toDate();
+  return new Date(value);
 }
 
 export async function getTeamStatus(token) {
@@ -527,20 +564,45 @@ export async function getTeamStatus(token) {
   return normalizeTeamStatus(snap.exists() ? snap.data() : null);
 }
 
-export async function saveTeamStatus(token, { absences, confirmed }) {
+// Saves the draft. `submitted` must be the one read from getTeamStatus (passed through
+// unchanged; the rules reject any other change to it outside a real send).
+export async function saveTeamStatus(token, { absences, confirmed, submitted }) {
   if (MOCK_MODE) {
-    mockTeamStatus[token] = normalizeTeamStatus({ absences, confirmed });
+    mockTeamStatus[token] = normalizeTeamStatus({ absences, confirmed, submitted });
     return;
   }
   const { db, firestore } = await getFirebase();
-  await firestore.setDoc(firestore.doc(db, "teamAbsences", token), {
-    absences,
-    confirmed,
-    updatedAt: firestore.serverTimestamp(),
-  });
+  const doc = { absences, confirmed, updatedAt: firestore.serverTimestamp() };
+  if (submitted) doc.submitted = submitted;
+  await firestore.setDoc(firestore.doc(db, "teamAbsences", token), doc);
 }
 
-// Admin only: { [token]: { absences, confirmed } } for every team member who saved anything.
+// The final "Send" from team.html: copies the draft into `submitted`. An invited dancer
+// joins the team in the same write (inTeam on, invitedToTeam / pastTeam off).
+export async function submitTeamStatus(token, { absences, confirmed }, { joinTeam = false } = {}) {
+  if (MOCK_MODE) {
+    mockTeamStatus[token] = normalizeTeamStatus({
+      absences, confirmed, submitted: { absences, confirmed, at: new Date().toISOString() },
+    });
+    if (joinTeam) Object.assign(mockDancers.get(token), { inTeam: true, invitedToTeam: false, pastTeam: false });
+    return getTeamStatus(token);
+  }
+  const { db, firestore } = await getFirebase();
+  const batch = firestore.writeBatch(db);
+  batch.set(firestore.doc(db, "teamAbsences", token), {
+    absences,
+    confirmed,
+    submitted: { absences, confirmed, at: firestore.serverTimestamp() },
+    updatedAt: firestore.serverTimestamp(),
+  });
+  if (joinTeam) {
+    batch.update(firestore.doc(db, "dancers", token), { inTeam: true, invitedToTeam: false, pastTeam: false });
+  }
+  await batch.commit();
+  return getTeamStatus(token);
+}
+
+// Admin only: { [token]: { absences, confirmed, submitted } } for everyone who saved anything.
 export async function listAllTeamStatus() {
   if (MOCK_MODE) {
     return Object.fromEntries(Object.entries(mockTeamStatus).map(([t, v]) => [t, normalizeTeamStatus(v)]));
@@ -554,9 +616,12 @@ export async function listAllTeamStatus() {
   return result;
 }
 
+// Admin only (the x in the admin calendar): removes the absence from both the sent answers
+// and the draft.
 export async function removeTeamAbsence(token, date) {
   const status = await getTeamStatus(token);
   delete status.absences[date];
+  if (status.submitted) delete status.submitted.absences[date];
   await saveTeamStatus(token, status);
 }
 

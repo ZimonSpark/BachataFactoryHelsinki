@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team calendar · Bachata Factory Helsinki</title>
-  <link rel="stylesheet" href="style.css?v=20261216b" />
+  <link rel="stylesheet" href="style.css?v=20261217c" />
 </head>
 <body>
   <main class="page">
@@ -41,8 +41,9 @@
       setFridayNotes,
       listAllTeamStatus,
       removeTeamAbsence,
-    } from "./js/data.js?v=20261216";
-    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261216";
+      toDate,
+    } from "./js/data.js?v=20261217c";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261217c";
 
     function teamUrl(token) {
       return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
@@ -187,7 +188,12 @@
         listCalendarAttendance(),
         listAllTeamStatus(),
       ]);
-      const absencesByToken = Object.fromEntries(Object.entries(statusByToken).map(([t, v]) => [t, v.absences]));
+      // Only answers a member has SENT (final Send on team.html) count here; their unsent
+      // clicks (the draft) stay private until they send.
+      const sentByToken = Object.fromEntries(
+        Object.entries(statusByToken).filter(([, v]) => v.submitted).map(([t, v]) => [t, v.submitted])
+      );
+      const absencesByToken = Object.fromEntries(Object.entries(sentByToken).map(([t, v]) => [t, v.absences]));
       const confirmedByDate = {};
       const dancerByToken = new Map(dancers.map((d) => [d.id, d]));
       const teamTokens = dancers.filter((d) => d.inTeam).map((d) => d.id);
@@ -218,34 +224,39 @@
         effective[date] = (attendanceMap[date]?.participants ?? teamTokens).filter((t) => !absentTokens.includes(t));
         effectiveNotes[date] = attendanceMap[date]?.notes ?? "";
         confirmedByDate[date] = new Set(
-          Object.keys(statusByToken).filter((t) => statusByToken[t].confirmed.includes(date))
+          Object.keys(sentByToken).filter((t) => sentByToken[t].confirmed.includes(date))
         );
       });
 
-      const teamMembers = dancers.filter((d) => d.inTeam).sort((a, b) => a.name.localeCompare(b.name));
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      const teamMembers = dancers.filter((d) => d.inTeam).sort(byName);
+      const invitedMembers = dancers.filter((d) => !d.inTeam && d.invitedToTeam).sort(byName);
+      const linkRow = (d) => {
+        const sent = sentByToken[d.id];
+        const sentAt = sent ? toDate(sent.at) : null;
+        const status = sent
+          ? `<span class="confirmed-tag">&#10003; sent${sentAt ? ` ${escapeHtml(sentAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}` : ""}</span>
+             <span class="muted">&middot; confirmed ${sent.confirmed.length} &middot; absences ${Object.keys(sent.absences).length} / ${MAX_TEAM_ABSENCES} &middot; ${sent.confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>`
+          : `<span class="unconfirmed-tag">not sent yet</span>`;
+        return `<div style="margin-bottom:0.9rem">
+          <div>${escapeHtml(d.name)} ${status}</div>
+          <div class="nominator-add-row" style="margin-top:0.3rem">
+            <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
+            <button class="secondary" data-copy-link="${escapeHtml(teamUrl(d.id))}">Copy</button>
+          </div>
+        </div>`;
+      };
+      const sentCount = [...teamMembers, ...invitedMembers].filter((d) => sentByToken[d.id]).length;
       const teamLinksCard = season.fridays.some((f) => f.number)
         ? `
           <div class="card">
             <details${openDates.has("team-links") ? " open" : ""} data-team-links>
-              <summary><span class="friday-date">Team member links</span> <span class="friday-count">personal pages for marking absences</span></summary>
+              <summary><span class="friday-date">Team member links</span> <span class="friday-count">personal pages &middot; ${sentCount} of ${teamMembers.length + invitedMembers.length} sent</span></summary>
               <div class="details-body">
-                ${
-                  teamMembers.length
-                    ? teamMembers
-                        .map((d) => {
-                          const count = Object.keys(absencesByToken[d.id] || {}).length;
-                          const confirmedCount = statusByToken[d.id]?.confirmed.length || 0;
-                          return `<div style="margin-bottom:0.9rem">
-                            <div>${escapeHtml(d.name)} <span class="muted">&middot; confirmed ${confirmedCount} &middot; absences ${count} / ${MAX_TEAM_ABSENCES}</span></div>
-                            <div class="nominator-add-row" style="margin-top:0.3rem">
-                              <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
-                              <button class="secondary" data-copy-link="${escapeHtml(teamUrl(d.id))}">Copy</button>
-                            </div>
-                          </div>`;
-                        })
-                        .join("")
-                    : `<p class="muted">Nobody is in the team yet.</p>`
-                }
+                <p class="muted" style="margin-top:0">Team members (${teamMembers.length})</p>
+                ${teamMembers.length ? teamMembers.map(linkRow).join("") : `<p class="muted">Nobody is in the team yet.</p>`}
+                <p class="muted" style="margin-top:1.2rem">Invited to the team (${invitedMembers.length}) &middot; they join the team when they send</p>
+                ${invitedMembers.length ? invitedMembers.map(linkRow).join("") : `<p class="muted">Nobody invited yet.</p>`}
               </div>
             </details>
           </div>`

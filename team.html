@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>You have been invited · Bachata Factory Helsinki Season 2</title>
-  <link rel="stylesheet" href="style.css?v=20261216b" />
+  <link rel="stylesheet" href="style.css?v=20261217c" />
 </head>
 <body>
   <main class="page">
@@ -34,7 +34,7 @@
     }, 8000);
   </script>
   <script type="module">
-    import { getDancerByToken, getTeamStatus, saveTeamStatus } from "./js/data.js?v=20261216";
+    import { getDancerByToken, getTeamStatus, saveTeamStatus, submitTeamStatus, toDate } from "./js/data.js?v=20261217c";
     import {
       escapeHtml,
       getQueryParam,
@@ -44,9 +44,14 @@
       formatFridayShort,
       formatFridayLabel,
       formatMonthLabel,
-    } from "./js/util.js?v=20261216";
+      ABSENCE_DATES,
+      PRICE_PER_PRACTICE_EUR,
+    } from "./js/util.js?v=20261217c";
 
     const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
+    // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan 23:59)
+    // on purpose: answers by year end, with a quiet grace day.
+    const SHOWN_DEADLINE = "Thursday 31 December 2026 at 23:59";
 
     const content = document.getElementById("content");
     const modal = document.getElementById("modal");
@@ -55,6 +60,7 @@
     let dancer = null;
     let absences = {};
     let confirmed = []; // dates the team member confirmed they'll attend
+    let submitted = null; // last answers sent with the final Send button ({ absences, confirmed, at })
     let editingDate = null; // date whose reason box is open
     let errorMessage = "";
 
@@ -80,6 +86,15 @@
 
     const isLocked = () => Date.now() >= ABSENCE_DEADLINE_MS;
     const absenceCount = () => Object.keys(absences).length;
+    const unansweredDates = () => ABSENCE_DATES.filter((d) => !confirmed.includes(d) && absences[d] === undefined);
+
+    function answersKey(a, c) {
+      return JSON.stringify([Object.keys(a).sort().map((k) => [k, a[k]]), [...c].sort()]);
+    }
+    const hasUnsentChanges = () => !submitted || answersKey(absences, confirmed) !== answersKey(submitted.absences, submitted.confirmed);
+
+    // Every save keeps the last sent answers as they are.
+    const saveDraft = (a, c) => saveTeamStatus(token, { absences: a, confirmed: c, submitted });
 
     function renderNotFound() {
       content.innerHTML = `
@@ -98,16 +113,17 @@
       const editing = editingDate === date;
       const locked = isLocked();
 
-      // Confirm sits to the left of Mark absence. Confirming is always possible (it's a
-      // toggle); marking an absence follows the absence deadline.
+      // Confirm sits to the left of Mark absence. After the deadline everything is read-only.
       let side = "";
       if (absent) {
         side = `<span class="badge absent-badge">Absent</span>`;
+      } else if (locked) {
+        side = isConfirmed ? `<span class="badge confirmed-badge">&#10003; Confirmed</span>` : "";
       } else if (!editing) {
         side = `<div class="season-row-buttons">
           <button class="confirm-button${isConfirmed ? " is-confirmed" : ""}" data-confirm="${date}" aria-pressed="${isConfirmed}"
             title="${isConfirmed ? "Click to undo your confirmation" : "Confirm you'll be there"}">${isConfirmed ? "&#10003; Confirmed" : "Confirm"}</button>
-          ${locked ? "" : `<button class="secondary" data-mark="${date}">Mark absence</button>`}
+          <button class="secondary" data-mark="${date}">Mark absence</button>
         </div>`;
       }
 
@@ -201,11 +217,17 @@
 
         ${
           locked
-            ? `<div class="notice error" style="margin-bottom:1rem">The deadline to mark absences has passed. In need, contact Simon.</div>`
-            : // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan
-              // 23:59) on purpose: answers by year end, with a quiet grace day.
-              `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until Thursday 31 December 2026 at 23:59, at most ${MAX_TEAM_ABSENCES} in total.</div>`
+            ? `<div class="notice error" style="margin-bottom:1rem">The deadline to send your answers has passed. In need, contact Simon.</div>`
+            : `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until ${SHOWN_DEADLINE}, at most ${MAX_TEAM_ABSENCES} in total. When every Friday is answered, press <strong>Send</strong> at the bottom of the page.</div>`
         }
+
+        <div class="card">
+          <h2 style="font-size:1.2rem">Price</h2>
+          <p style="margin-bottom:0">
+            To cover all expenses, we ask each member to contribute with ${PRICE_PER_PRACTICE_EUR}&nbsp;&euro; per
+            participated practice. There will be a calculation at the bottom of this page, based on your confirmations.
+          </p>
+        </div>
 
         ${months
           .map(
@@ -217,7 +239,19 @@
             `
           )
           .join("")}
+
+        <div class="card total-card">
+          <h2 style="font-size:1.2rem">Total cost</h2>
+          <div class="total-line">
+            <span class="muted">${confirmed.length} confirmed ${confirmed.length === 1 ? "practice" : "practices"} &times; ${PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>
+            <span class="total-amount">${confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>
+          </div>
+        </div>
+
+        ${sendCard()}
       `;
+
+      content.querySelector("[data-send]")?.addEventListener("click", (e) => sendAnswers(e.currentTarget));
 
       content.querySelectorAll("[data-mark]").forEach((btn) =>
         btn.addEventListener("click", () => {
@@ -249,6 +283,68 @@
       );
     }
 
+    function sendCard() {
+      const locked = isLocked();
+      const missing = unansweredDates();
+      const unsent = hasUnsentChanges();
+      const sentAt = submitted ? toDate(submitted.at) : null;
+      const sentText = sentAt
+        ? sentAt.toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+        : "";
+
+      let status;
+      if (submitted && !unsent) {
+        status = `<div class="notice success">&#10003; Your answers were sent${sentText ? ` on ${escapeHtml(sentText)}` : ""}. ${
+          locked ? "" : `You can still change them and send again until ${SHOWN_DEADLINE}.`
+        }</div>`;
+      } else if (submitted) {
+        status = `<div class="notice info">You have changes that haven't been sent yet. Press <strong>Send again</strong> to update your answers.</div>`;
+      } else {
+        status = `<div class="notice info">Your answers haven't been sent yet. Simon only receives them after you press <strong>Send</strong>.</div>`;
+      }
+      if (locked) {
+        status = submitted
+          ? `<div class="notice success">&#10003; Your answers were sent${sentText ? ` on ${escapeHtml(sentText)}` : ""}.</div>`
+          : `<div class="notice error">The deadline to send your answers has passed. In need, contact Simon.</div>`;
+      }
+
+      const canSend = !locked && missing.length === 0 && unsent;
+      return `
+        <div class="card send-card">
+          <h2 style="font-size:1.2rem">Send your final answers</h2>
+          ${status}
+          ${
+            !locked && missing.length
+              ? `<p class="muted" style="margin:0.8rem 0 0">Still to answer: ${missing.map(formatFridayShort).join(", ")}</p>`
+              : ""
+          }
+          ${
+            locked
+              ? ""
+              : `<div class="actions">
+                  <button data-send ${canSend ? "" : "disabled"}>${submitted ? "Send again" : "Send"}</button>
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    async function sendAnswers(btn) {
+      if (unansweredDates().length) return;
+      btn.disabled = true;
+      const joinTeam = !dancer.inTeam && !!dancer.invitedToTeam;
+      try {
+        const status = await submitTeamStatus(token, { absences, confirmed }, { joinTeam });
+        submitted = status.submitted;
+        if (joinTeam) Object.assign(dancer, { inTeam: true, invitedToTeam: false, pastTeam: false });
+        render();
+        showModal("Thank you! Your answers have been sent.");
+      } catch (err) {
+        render();
+        showModal(isLocked() ? "The deadline to send your answers has passed. In need, contact Simon." : `Couldn't send: ${err.message}`);
+      }
+    }
+
     function openEditor(date) {
       editingDate = date;
       errorMessage = "";
@@ -257,7 +353,7 @@
     }
 
     function saveErrorText(err) {
-      if (isLocked()) return "The deadline to mark absences has passed. In need, contact Simon.";
+      if (isLocked()) return "The deadline to send your answers has passed. In need, contact Simon.";
       return `Couldn't save: ${err.message}`;
     }
 
@@ -280,7 +376,7 @@
       const updatedConfirmed = confirmed.filter((d) => d !== date);
       btn.disabled = true;
       try {
-        await saveTeamStatus(token, { absences: updated, confirmed: updatedConfirmed });
+        await saveDraft(updated, updatedConfirmed);
         absences = updated;
         confirmed = updatedConfirmed;
         editingDate = null;
@@ -297,7 +393,7 @@
       delete updated[date];
       btn.disabled = true;
       try {
-        await saveTeamStatus(token, { absences: updated, confirmed });
+        await saveDraft(updated, confirmed);
         absences = updated;
         render();
       } catch (err) {
@@ -312,7 +408,7 @@
         : [...confirmed, date].sort();
       btn.disabled = true;
       try {
-        await saveTeamStatus(token, { absences, confirmed: updatedConfirmed });
+        await saveDraft(absences, updatedConfirmed);
         confirmed = updatedConfirmed;
         render();
       } catch (err) {
@@ -326,13 +422,14 @@
     } else {
       Promise.all([getDancerByToken(token), getTeamStatus(token)])
         .then(([d, status]) => {
-          if (!d || !d.inTeam) {
+          if (!d || !(d.inTeam || d.invitedToTeam)) {
             renderNotFound();
             return;
           }
           dancer = d;
           absences = status.absences;
           confirmed = status.confirmed;
+          submitted = status.submitted;
           render();
         })
         .catch(() => renderNotFound());

@@ -33,11 +33,11 @@
       listNameChangeLog,
       syncWaitingListSignups,
       migrateInterestedToWaitingList,
-    } from "./js/data.js?v=20261217b";
+    } from "./js/data.js?v=20261217c";
     import { escapeHtml, formatDate } from "./js/util.js";
     // ?v= stops a stale cached copy breaking the page. dancer-row.js imports data.js with the
     // same ?v=, so both share one data.js (and one Firebase app): bump all three together.
-    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217b";
+    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217c";
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");
@@ -123,20 +123,22 @@
       const followerCount = dancers.filter((d) => d.role === "F").length;
       const bothCount = dancers.filter((d) => d.role === "LF").length;
       const teamDancers = dancers.filter((d) => d.inTeam);
-      // Past members who aren't in the current team get their own section, and stay out of
-      // the waiting-list / nomination sections below (a dancer is listed in one place only).
-      const pastTeamDancers = dancers.filter((d) => !d.inTeam && d.pastTeam);
+      // Each dancer is listed in one section only, in this order of precedence:
+      // team > invited to team > past team > waiting list / nominations.
+      const invitedDancers = dancers.filter((d) => !d.inTeam && d.invitedToTeam);
+      const pastTeamDancers = dancers.filter((d) => !d.inTeam && !d.invitedToTeam && d.pastTeam);
+      const inOtherSection = (d) => d.inTeam || d.invitedToTeam || d.pastTeam;
       // Waiting-list people split by approval: unapproved ones are "requests" (from the
       // about page's "Request to join" form); approving one moves it into the waiting list.
-      const allWaitingList = dancers.filter((d) => !d.inTeam && !d.pastTeam && d.waitingList);
+      const allWaitingList = dancers.filter((d) => !inOtherSection(d) && d.waitingList);
       const requestDancers = allWaitingList.filter((d) => d.status !== "approved");
       const waitingListDancers = allWaitingList.filter((d) => d.status === "approved");
       // Everyone still waiting for approval: nominees plus join requests (each person once).
       const waitingApprovalCount = new Set(
         [...nominees, ...requestDancers].filter((d) => d.status !== "approved" && !d.flaggedRed).map((d) => d.id)
       ).size;
-      const pendingDancers = dancers.filter((d) => !d.inTeam && !d.pastTeam && !d.waitingList && d.status !== "approved");
-      const approvedDancers = dancers.filter((d) => !d.inTeam && !d.pastTeam && !d.waitingList && d.status === "approved");
+      const pendingDancers = dancers.filter((d) => !inOtherSection(d) && !d.waitingList && d.status !== "approved");
+      const approvedDancers = dancers.filter((d) => !inOtherSection(d) && !d.waitingList && d.status === "approved");
 
       content.innerHTML = `
         ${MOCK_MODE ? `<div class="notice info">Local preview mode: showing mock data, nothing is saved.</div>` : ""}
@@ -187,6 +189,16 @@
             <div class="details-body">
               ${roleStats(teamDancers, "Total in team")}
               ${teamDancers.length ? teamDancers.map(dancerRow).join("") : `<p class="muted">No dancers in the team yet.</p>`}
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <details data-section="invited"${isSectionOpen("invited") ? " open" : ""}>
+            <summary class="section-summary">Dancers invited to the team (${invitedDancers.length})</summary>
+            <div class="details-body">
+              <p class="muted" style="margin-top:0">They get a personal team calendar link (see the Team calendar page) and join the team automatically when they send their answers.</p>
+              ${roleStats(invitedDancers, "Invited")}
+              ${invitedDancers.length ? invitedDancers.map(dancerRow).join("") : `<p class="muted">Nobody invited yet.</p>`}
             </div>
           </details>
         </div>

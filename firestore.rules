@@ -28,7 +28,7 @@ service cloud.firestore {
       allow list: if isAdmin();
 
       allow create: if isAdmin() || isNewNomineeCreate();
-      allow update: if isAdmin() || isReceivedIncrement() || isSentIncrement() || isSelfNameUpdate();
+      allow update: if isAdmin() || isReceivedIncrement() || isSentIncrement() || isSelfNameUpdate() || isSelfJoinTeam();
       allow delete: if isAdmin();
 
       // First time this person has ever been nominated: creates their record as 'pending'.
@@ -72,6 +72,20 @@ service cloud.firestore {
           && after.sentNominatedNames.size() == before.get('sentNominatedNames', []).size() + 1;
       }
 
+      // A dancer invited to the team joins it when they press the final "Send" on team.html
+      // (same batch as their teamAbsences send). Only these flags may move, only one way,
+      // and only before the deadline (Fri 1 Jan 2027 23:59 Helsinki).
+      function isSelfJoinTeam() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return before.get('invitedToTeam', false) == true
+          && after.diff(before).affectedKeys().hasOnly(['inTeam', 'invitedToTeam', 'pastTeam'])
+          && after.inTeam == true
+          && after.invitedToTeam == false
+          && after.get('pastTeam', false) == false
+          && request.time < timestamp.value(1798840800000);
+      }
+
       // A dancer editing their own display name from their invite page (e.g. filling in
       // a proper first/last name in place of a nickname). Only these two fields may move.
       function isSelfNameUpdate() {
@@ -98,11 +112,15 @@ service cloud.firestore {
     }
 
     // Team status (team.html), one doc per team member keyed by their dancer token.
-    // Like invite links, holding the token is the login. A team member may write their own
-    // doc: { absences: { date: reason }, confirmed: [date, ...], updatedAt }.
+    // Like invite links, holding the token is the login, for current team members and for
+    // dancers invited to the team. Doc shape:
+    //   { absences: { date: reason }, confirmed: [date, ...],   <- draft, saved on every click
+    //     submitted: { absences, confirmed, at },               <- set by the final "Send"
+    //     updatedAt }
     // Absences: at most 3, only on session Fridays, reason 1-500 chars, and they can only
     // change before the deadline (Fri 1 Jan 2027 23:59 Helsinki = 2027-01-01T22:00Z).
-    // Confirmations: session Fridays only, can change at any time.
+    // Confirmations: session Fridays only. Send: before the deadline, an exact copy of the
+    // draft, every session Friday answered exactly once. Otherwise `submitted` can't change.
     // Mirrored in js/util.js (ABSENCE_DATES, MAX_TEAM_ABSENCES, ABSENCE_DEADLINE_MS).
     match /teamAbsences/{token} {
       allow get: if true;
@@ -116,29 +134,52 @@ service cloud.firestore {
                 '2027-04-09', '2027-04-16', '2027-04-23'];
       }
 
+      function beforeDeadline() {
+        return request.time < timestamp.value(1798840800000);
+      }
+
       function isReason(v) {
         return v is string && v.size() > 0 && v.size() <= 500;
+      }
+
+      function validAbsences(a) {
+        let vals = a.values();
+        return a is map
+          && a.size() <= 3
+          && a.keys().hasOnly(sessionDates())
+          && (vals.size() < 1 || isReason(vals[0]))
+          && (vals.size() < 2 || isReason(vals[1]))
+          && (vals.size() < 3 || isReason(vals[2]));
+      }
+
+      function validConfirmed(c) {
+        return c is list && c.size() <= 10 && c.hasOnly(sessionDates());
+      }
+
+      function isSend(d) {
+        let s = d.submitted;
+        return beforeDeadline()
+          && s.keys().hasOnly(['absences', 'confirmed', 'at'])
+          && s.at == request.time
+          && s.absences == d.absences
+          && s.confirmed == d.confirmed
+          && d.confirmed.size() + d.absences.size() == 10
+          && d.confirmed.toSet().intersection(d.absences.keys().toSet()).size() == 0;
       }
 
       function isTeamSelfWrite(token) {
         let d = request.resource.data;
         let dancerPath = /databases/$(database)/documents/dancers/$(token);
-        let vals = d.absences.values();
-        let absencesBefore = resource == null ? {} : resource.data.get('absences', {});
+        let before = resource == null ? {} : resource.data;
         return exists(dancerPath)
-          && get(dancerPath).data.get('inTeam', false) == true
-          && d.keys().hasOnly(['absences', 'confirmed', 'updatedAt'])
+          && (get(dancerPath).data.get('inTeam', false) == true
+              || get(dancerPath).data.get('invitedToTeam', false) == true)
+          && d.keys().hasOnly(['absences', 'confirmed', 'submitted', 'updatedAt'])
           && d.updatedAt == request.time
-          && d.absences is map
-          && d.absences.size() <= 3
-          && d.absences.keys().hasOnly(sessionDates())
-          && (vals.size() < 1 || isReason(vals[0]))
-          && (vals.size() < 2 || isReason(vals[1]))
-          && (vals.size() < 3 || isReason(vals[2]))
-          && d.get('confirmed', []) is list
-          && d.get('confirmed', []).size() <= 10
-          && d.get('confirmed', []).hasOnly(sessionDates())
-          && (request.time < timestamp.value(1798840800000) || d.absences == absencesBefore);
+          && validAbsences(d.absences)
+          && validConfirmed(d.get('confirmed', []))
+          && (beforeDeadline() || d.absences == before.get('absences', {}))
+          && (d.get('submitted', null) == before.get('submitted', null) || isSend(d));
       }
     }
 
