@@ -14,6 +14,7 @@ const mockCalendarAttendance = {};
 
 // Ephemeral, mock-mode-only team status: { [token]: { absences, confirmed } }.
 const mockTeamStatus = {
+  demo1234a: { absences: { "2027-02-19": "Trip" }, confirmed: ["2027-01-15", "2027-01-22"] },
   midcount1: {
     absences: { "2027-01-22": "Work trip to Tampere" },
     confirmed: ["2027-01-15"],

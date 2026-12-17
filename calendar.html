@@ -42,9 +42,10 @@
       listAllTeamStatus,
       removeTeamAbsence,
       getSeasonArchive,
+      submitTeamStatus,
       toDate,
     } from "./js/data.js?v=20261217d";
-    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261217d";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, ABSENCE_DATES, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261217d";
 
     function teamUrl(token) {
       return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
@@ -331,15 +332,30 @@
       const byName = (a, b) => a.name.localeCompare(b.name);
       const teamMembers = dancers.filter((d) => d.inTeam).sort(byName);
       const invitedMembers = dancers.filter((d) => !d.inTeam && d.invitedToTeam).sort(byName);
+      const sameAnswers = (a, b) =>
+        JSON.stringify([...a.confirmed].sort()) === JSON.stringify([...b.confirmed].sort()) &&
+        JSON.stringify(Object.entries(a.absences).sort()) === JSON.stringify(Object.entries(b.absences).sort());
+      const answersText = (a) =>
+        `confirmed ${a.confirmed.length} &middot; absences ${Object.keys(a.absences).length} / ${MAX_TEAM_ABSENCES} &middot; ${a.confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;`;
       const linkRow = (d) => {
+        const status = statusByToken[d.id];
         const sent = sentByToken[d.id];
         const sentAt = sent ? toDate(sent.at) : null;
-        const status = sent
+        const hasDraft = status && (status.confirmed.length || Object.keys(status.absences).length);
+        // Answers clicked on their page but not sent (or changed since sending): Simon can
+        // accept them as they are, complete or not.
+        const pending = hasDraft && (!sent || !sameAnswers(status, sent));
+        const sentLine = sent
           ? `<span class="confirmed-tag">&#10003; sent${sentAt ? ` ${escapeHtml(sentAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}` : ""}</span>
-             <span class="muted">&middot; confirmed ${sent.confirmed.length} &middot; absences ${Object.keys(sent.absences).length} / ${MAX_TEAM_ABSENCES} &middot; ${sent.confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>`
+             <span class="muted">&middot; ${answersText(sent)}</span>`
           : `<span class="unconfirmed-tag">not sent yet</span>`;
+        const draftLine = pending
+          ? `<div class="muted" style="margin-top:0.3rem">${sent ? "Changed since sending" : "Clicked so far, not sent"}: ${answersText(status)}${status.confirmed.length + Object.keys(status.absences).length < ABSENCE_DATES.length ? ` &middot; ${ABSENCE_DATES.length - status.confirmed.length - Object.keys(status.absences).length} Fridays unanswered` : ""}
+               <button class="secondary" style="margin-left:0.5rem" data-accept-answers="${escapeHtml(d.id)}">${sent ? "Accept changes" : "Accept answers"}</button></div>`
+          : "";
         return `<div style="margin-bottom:0.9rem">
-          <div>${escapeHtml(d.name)} ${status}</div>
+          <div>${escapeHtml(d.name)} ${sentLine}</div>
+          ${draftLine}
           <div class="nominator-add-row" style="margin-top:0.3rem">
             <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
             <button class="secondary" data-copy-link="${escapeHtml(teamUrl(d.id))}">Copy</button>
@@ -415,6 +431,19 @@
           if (!confirm(`Remove ${name}'s absence on ${formatFridayLabel(date)}?`)) return;
           btn.disabled = true;
           await removeTeamAbsence(btn.dataset.token, date);
+          renderCalendar({ showLoading: false });
+        });
+      });
+      content.querySelectorAll("[data-accept-answers]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const token = btn.dataset.acceptAnswers;
+          const d = dancerByToken.get(token);
+          const draft = statusByToken[token];
+          const joins = !d.inTeam && d.invitedToTeam;
+          const msg = `Accept ${d.name}'s answers as they are now (confirmed ${draft.confirmed.length}, absences ${Object.keys(draft.absences).length})? They will count in the calendar as if sent${joins ? `, and ${d.name} joins the team` : ""}.`;
+          if (!confirm(msg)) return;
+          btn.disabled = true;
+          await submitTeamStatus(token, { absences: draft.absences, confirmed: draft.confirmed }, { joinTeam: joins });
           renderCalendar({ showLoading: false });
         });
       });
