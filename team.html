@@ -44,6 +44,7 @@
       formatFridayShort,
       formatFridayLabel,
       formatMonthLabel,
+      formatCountdown,
       ABSENCE_DATES,
       PRICE_PER_PRACTICE_EUR,
     } from "./js/util.js?v=20261217c";
@@ -52,6 +53,9 @@
     // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan 23:59)
     // on purpose: answers by year end, with a quiet grace day.
     const SHOWN_DEADLINE = "Thursday 31 December 2026 at 23:59";
+    // The countdown runs to that shown deadline (end of 31 Dec, Helsinki); on the grace day
+    // after it, the countdown is simply hidden.
+    const SHOWN_DEADLINE_MS = new Date("2027-01-01T00:00:00+02:00").getTime();
 
     const content = document.getElementById("content");
     const modal = document.getElementById("modal");
@@ -220,6 +224,7 @@
             ? `<div class="notice error" style="margin-bottom:1rem">The deadline to send your answers has passed. In need, contact Simon.</div>`
             : `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until ${SHOWN_DEADLINE}, at most ${MAX_TEAM_ABSENCES} in total. When every Friday is answered, press <strong>Send</strong> at the bottom of the page.</div>`
         }
+        ${countdownHtml()}
 
         <div class="card">
           <h2 style="font-size:1.2rem">Price</h2>
@@ -282,6 +287,28 @@
         btn.addEventListener("click", () => cancelAbsence(btn.dataset.cancelAbsence, btn))
       );
     }
+
+    function countdownLabel() {
+      return submitted && !hasUnsentChanges() ? "Time left to change your answers" : "Time left to send your answers";
+    }
+
+    function countdownHtml() {
+      const left = formatCountdown(SHOWN_DEADLINE_MS);
+      if (isLocked() || !left) return "";
+      return `<p class="countdown-box" id="deadline-countdown" style="margin:0 0 1rem">${countdownLabel()}: <strong>${left}</strong></p>`;
+    }
+
+    // Ticks the countdown text in place (render() rebuilds the page on every click).
+    setInterval(() => {
+      const el = document.getElementById("deadline-countdown");
+      if (!el) return;
+      const left = formatCountdown(SHOWN_DEADLINE_MS);
+      if (!left) {
+        el.remove();
+        return;
+      }
+      el.innerHTML = `${countdownLabel()}: <strong>${left}</strong>`;
+    }, 1000);
 
     function sendCard() {
       const locked = isLocked();
