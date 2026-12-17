@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T11:09:30+02:00",
+  "updatedAt": "2026-12-17T12:45:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -56,11 +56,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-15T22:33:00+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-17T12:45:00+02:00",
+      "lastStatus": "warning",
       "stats": {
-        "Followers": 748,
-        "Following": 1126,
+        "Followers": "762",
+        "Following": "1031",
         "Follow-back rate (14 days)": "24%"
       }
     },
@@ -133,6 +133,32 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2026-12-17T12:35:04+02:00",
+      "finishedAt": "2026-12-17T12:45:00+02:00",
+      "status": "warning",
+      "summary": "762 followers (+14 / -0), 1031 following; 14 follow-backs. Following list incomplete: got 1008 of 1040, losses not counted.",
+      "metrics": {
+        "Followers": 762,
+        "New followers": 14,
+        "Lost followers": 0,
+        "Follow-backs": 14,
+        "Following": 1031
+      },
+      "details": [
+        {
+          "kind": "updated",
+          "title": "Followers list",
+          "note": "Complete: 762 read (profile shows 759)"
+        },
+        {
+          "kind": "warning",
+          "title": "Following list",
+          "note": "list incomplete: got 1008 of 1040, losses not counted; previous members kept"
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-17T09:11:23+02:00",
@@ -2707,8 +2733,8 @@
       {
         "date": "2026-11-17",
         "followed": 60,
-        "followedBack": 18,
-        "waiting": 6,
+        "followedBack": 19,
+        "waiting": 5,
         "unfollowed": 36
       },
       {
@@ -2749,8 +2775,8 @@
       {
         "date": "2026-11-25",
         "followed": 31,
-        "followedBack": 11,
-        "waiting": 14,
+        "followedBack": 12,
+        "waiting": 13,
         "unfollowed": 6
       },
       {
@@ -2840,8 +2866,8 @@
       {
         "date": "2026-12-08",
         "followed": 60,
-        "followedBack": 19,
-        "waiting": 41,
+        "followedBack": 20,
+        "waiting": 40,
         "unfollowed": 0
       },
       {
@@ -2854,8 +2880,8 @@
       {
         "date": "2026-12-13",
         "followed": 60,
-        "followedBack": 18,
-        "waiting": 42,
+        "followedBack": 20,
+        "waiting": 40,
         "unfollowed": 0
       },
       {
@@ -2868,20 +2894,20 @@
       {
         "date": "2026-12-15",
         "followed": 60,
-        "followedBack": 6,
-        "waiting": 54,
+        "followedBack": 14,
+        "waiting": 46,
         "unfollowed": 0
       },
       {
         "date": "2026-12-16",
         "followed": 8,
-        "followedBack": 1,
-        "waiting": 7,
+        "followedBack": 2,
+        "waiting": 6,
         "unfollowed": 0
       }
     ],
-    "snapshotAt": "2026-12-15T20:32:05Z",
-    "followers": 748,
-    "following": 995
+    "snapshotAt": "2026-12-17T10:43:40Z",
+    "followers": 762,
+    "following": 1031
   }
 }
