@@ -251,8 +251,9 @@
           <h2 style="font-size:1.2rem">Total cost</h2>
           <div class="total-line">
             <span class="muted">${confirmed.length} confirmed ${confirmed.length === 1 ? "practice" : "practices"} &times; ${PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>
-            <span class="total-amount">${confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>
+            <span class="total-amount">${confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;*</span>
           </div>
+          <p class="muted" style="margin: 0.8rem 0 0; font-size: 0.9rem">* Simon will contact you for the payment through MobilePay. It is one single payment for the whole season.</p>
         </div>
 
         ${sendCard()}
