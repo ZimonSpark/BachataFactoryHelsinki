@@ -33,11 +33,11 @@
       listNameChangeLog,
       syncWaitingListSignups,
       migrateInterestedToWaitingList,
-    } from "./js/data.js?v=20261217";
+    } from "./js/data.js?v=20261217b";
     import { escapeHtml, formatDate } from "./js/util.js";
     // ?v= stops a stale cached copy breaking the page. dancer-row.js imports data.js with the
     // same ?v=, so both share one data.js (and one Firebase app): bump all three together.
-    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217";
+    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217b";
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");

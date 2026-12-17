@@ -19,7 +19,7 @@ import {
   setRole,
   setWaitingList,
   setPastTeam,
-} from "./data.js?v=20261217";
+} from "./data.js?v=20261217b";
 
 export function inviteUrl(token) {
   // Built from a fixed root path rather than the current URL — admin pages can be

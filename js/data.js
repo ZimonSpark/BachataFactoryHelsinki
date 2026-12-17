@@ -438,25 +438,27 @@ export async function setFlaggedRed(token, flagged) {
 
 // Moves an approved dancer between the "Nominated dancers" and "Dancers in the team"
 // sections on the admin dashboard.
+// Team and Past team are either/or: switching one on switches the other off (both may be off).
 export async function setInTeam(token, inTeam) {
+  const changes = inTeam ? { inTeam: true, pastTeam: false } : { inTeam: false };
   if (MOCK_MODE) {
-    mockDancers.get(token).inTeam = inTeam;
+    Object.assign(mockDancers.get(token), changes);
     return;
   }
   const { db, firestore } = await getFirebase();
-  await firestore.updateDoc(firestore.doc(db, "dancers", token), { inTeam });
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), changes);
 }
 
-// "Has been a team member in a past season" (yes/no). Independent of inTeam: someone can
-// be both a past and a current member. The admin page lists people with pastTeam and not
-// inTeam under "Past team members".
+// "Has been a team member in a past season" (yes/no), listed under "Past team members".
+// Either/or with inTeam: switching it on takes the dancer out of the current team.
 export async function setPastTeam(token, pastTeam) {
+  const changes = pastTeam ? { pastTeam: true, inTeam: false } : { pastTeam: false };
   if (MOCK_MODE) {
-    mockDancers.get(token).pastTeam = pastTeam;
+    Object.assign(mockDancers.get(token), changes);
     return;
   }
   const { db, firestore } = await getFirebase();
-  await firestore.updateDoc(firestore.doc(db, "dancers", token), { pastTeam });
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), changes);
 }
 
 // Dance role, cycled ? -> L (leader) -> F (follower) -> LF (both) -> ? by the admin.
