@@ -193,6 +193,19 @@
           : `<p class="muted">None.</p>`;
       const frozenAt = toDate(archive.frozenAt);
       const team = archive.team || [];
+      // Everyone who came as a guest at least once, with how many Fridays they joined.
+      const guestsById = new Map();
+      Object.values(archive.fridays || {}).forEach((day) =>
+        (day.participants || []).filter((d) => !d.team).forEach((d) => {
+          const g = guestsById.get(d.id) || { ...d, visits: 0 };
+          g.visits += 1;
+          guestsById.set(d.id, g);
+        })
+      );
+      const guests = [...guestsById.values()].sort(byName);
+      const guestList = guests.length
+        ? `<ul class="nominator-list">${guests.map((d) => `<li><span>${escapeHtml(d.name)}${d.role ? ` (${escapeHtml(d.role)})` : ""} <span class="muted">&middot; ${d.visits} ${d.visits === 1 ? "Friday" : "Fridays"}</span></span></li>`).join("")}</ul>`
+        : `<p class="muted">None.</p>`;
 
       const months = [];
       season.fridays.forEach((friday) => {
@@ -237,6 +250,12 @@
           <details>
             <summary><span class="friday-date">The team in ${escapeHtml(season.label)}</span> <span class="friday-count">${team.length} members</span></summary>
             <div class="details-body">${nameList(team)}</div>
+          </details>
+        </div>
+        <div class="card">
+          <details>
+            <summary><span class="friday-date">Guests in ${escapeHtml(season.label)}</span> <span class="friday-count">${guests.length} ${guests.length === 1 ? "guest" : "guests"}</span></summary>
+            <div class="details-body">${guestList}</div>
           </details>
         </div>
         ${months
