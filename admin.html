@@ -116,7 +116,6 @@
       const nominees = dancers.filter((d) => d.source !== "waitingList");
       const totalCount = nominees.length;
       const totalNominations = dancers.reduce((sum, d) => sum + (d.receivedNominationCount || 0), 0);
-      const waitingApprovalCount = nominees.filter((d) => d.status !== "approved" && !d.flaggedRed).length;
       const waitingConnectionCount = dancers.filter((d) => !d.contacted && !d.flaggedRed).length;
       const leaderCount = dancers.filter((d) => d.role === "L").length;
       const followerCount = dancers.filter((d) => d.role === "F").length;
@@ -127,6 +126,10 @@
       const allWaitingList = dancers.filter((d) => !d.inTeam && d.waitingList);
       const requestDancers = allWaitingList.filter((d) => d.status !== "approved");
       const waitingListDancers = allWaitingList.filter((d) => d.status === "approved");
+      // Everyone still waiting for approval: nominees plus join requests (each person once).
+      const waitingApprovalCount = new Set(
+        [...nominees, ...requestDancers].filter((d) => d.status !== "approved" && !d.flaggedRed).map((d) => d.id)
+      ).size;
       const pendingDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status !== "approved");
       const approvedDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status === "approved");
 
@@ -156,7 +159,7 @@
               <span class="stat-label">Waiting for connection</span>
             </div>
             <div class="stat">
-              <span class="stat-number">${allWaitingList.length}</span>
+              <span class="stat-number">${waitingListDancers.length}</span>
               <span class="stat-label">On waiting list</span>
             </div>
             <div class="stat">
