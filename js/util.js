@@ -108,6 +108,9 @@ export const SEASON_AUTUMN_2026 = {
   id: "autumn2026",
   label: "Autumn 2026",
   fridays: listFridays().map((date) => ({ date })),
+  // Finished season: calendar.html shows the frozen snapshot in seasonArchives/autumn2026
+  // (read-only), not live data. When a season ends, write its snapshot and set this flag.
+  archived: true,
 };
 
 export const SEASONS = [SEASON_SPRING_2027, SEASON_AUTUMN_2026];

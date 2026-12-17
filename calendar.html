@@ -41,9 +41,10 @@
       setFridayNotes,
       listAllTeamStatus,
       removeTeamAbsence,
+      getSeasonArchive,
       toDate,
-    } from "./js/data.js?v=20261217c";
-    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261217c";
+    } from "./js/data.js?v=20261217d";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261217d";
 
     function teamUrl(token) {
       return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
@@ -171,7 +172,87 @@
       `;
     }
 
+    // Finished season: read-only history from its frozen snapshot. No add/remove, notes or
+    // links, and nothing from current profiles (names/team status as they were then).
+    async function renderArchive() {
+      content.innerHTML = `<p class="muted">Loading&hellip;</p>`;
+      let archive;
+      try {
+        archive = await getSeasonArchive(season.id);
+      } catch (err) {
+        archive = null;
+      }
+      if (!archive) {
+        content.innerHTML = `<div class="notice error">The archive of ${escapeHtml(season.label)} couldn't be loaded.</div>`;
+        return;
+      }
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      const nameList = (list) =>
+        list.length
+          ? `<ul class="nominator-list">${[...list].sort(byName).map((d) => `<li><span>${escapeHtml(d.name)}${d.role ? ` (${escapeHtml(d.role)})` : ""}</span></li>`).join("")}</ul>`
+          : `<p class="muted">None.</p>`;
+      const frozenAt = toDate(archive.frozenAt);
+      const team = archive.team || [];
+
+      const months = [];
+      season.fridays.forEach((friday) => {
+        const label = formatMonthLabel(friday.date);
+        let group = months.find((m) => m.label === label);
+        if (!group) months.push((group = { label, fridays: [] }));
+        group.fridays.push(friday);
+      });
+
+      const fridayRow = (friday) => {
+        const day = archive.fridays?.[friday.date];
+        if (!day) {
+          return `<div class="friday-row friday-row--off"><span class="friday-date">${formatFridayLabel(friday.date)}</span><span class="friday-count">No record</span></div>`;
+        }
+        const participants = day.participants || [];
+        const teamP = participants.filter((d) => d.team);
+        const guestP = participants.filter((d) => !d.team);
+        const { leaders, followers, both } = roleCounts(participants);
+        return `
+          <div class="friday-row">
+            <details>
+              <summary>
+                <span class="friday-date">${formatFridayLabel(friday.date)}</span>
+                <span class="friday-count">Team members: ${teamP.length} &middot; Guests: ${guestP.length}</span>
+                <span class="role-counts">L ${leaders} &middot; F ${followers} &middot; LF ${both}</span>
+              </summary>
+              <div class="details-body">
+                <p class="muted" style="margin-top: 0">Team members</p>
+                ${nameList(teamP)}
+                <p class="muted" style="margin-top: 1rem">Guests</p>
+                ${nameList(guestP)}
+                ${day.notes ? `<p class="muted" style="margin-top: 1rem">Notes</p><p style="white-space: pre-wrap; margin-top: 0.3rem">${escapeHtml(day.notes)}</p>` : ""}
+              </div>
+            </details>
+          </div>`;
+      };
+
+      content.innerHTML = `
+        ${MOCK_MODE ? `<div class="notice info">Local preview mode: showing mock data, nothing is saved.</div>` : ""}
+        <div class="notice info">Archived season: a read-only record of ${escapeHtml(season.label)}${frozenAt ? `, saved on ${escapeHtml(frozenAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }))}` : ""}. Later profile changes don't affect it.</div>
+        <div class="card">
+          <details>
+            <summary><span class="friday-date">The team in ${escapeHtml(season.label)}</span> <span class="friday-count">${team.length} members</span></summary>
+            <div class="details-body">${nameList(team)}</div>
+          </details>
+        </div>
+        ${months
+          .map(
+            (month) => `
+              <div class="card">
+                <h2 style="font-size:1.2rem">${month.label}</h2>
+                ${month.fridays.map(fridayRow).join("")}
+              </div>`
+          )
+          .join("")}
+      `;
+    }
+
     async function renderCalendar({ showLoading = true } = {}) {
+      if (season.archived) return renderArchive();
       const scrollY = window.scrollY;
       const openDates = new Set(
         [...content.querySelectorAll(".friday-row")]

@@ -507,6 +507,30 @@ export async function listCalendarAttendance() {
   return result;
 }
 
+// Frozen snapshot of a finished season (seasonArchives/{seasonId}), written once from the
+// Firebase console/CLI when a new season starts and never changed afterwards (rules:
+// admin read only, no client writes). Names, roles and team/guest are stored as they were,
+// so later profile changes don't rewrite history. Shape:
+//   { label, frozenAt, team: [{ id, name, role, team }],
+//     fridays: { "YYYY-MM-DD": { participants: [{ id, name, role, team }], notes } } }
+export async function getSeasonArchive(seasonId) {
+  if (MOCK_MODE) {
+    const p = (id, name, role, team) => ({ id, name, role, team });
+    return {
+      label: "Autumn 2026",
+      frozenAt: "2026-12-17T15:00:00Z",
+      team: [p("demo1234a", "Maija Virtanen", "F", true), p("midcount1", "Jussi Korhonen", "L", true)],
+      fridays: {
+        "2026-09-18": { participants: [p("demo1234a", "Maija Virtanen", "F", true), p("fullcount1", "Petra Salo", "LF", false)], notes: "First session" },
+        "2026-11-20": { participants: [], notes: "" },
+      },
+    };
+  }
+  const { db, firestore } = await getFirebase();
+  const snap = await firestore.getDoc(firestore.doc(db, "seasonArchives", seasonId));
+  return snap.exists() ? snap.data() : null;
+}
+
 // merge: true because participants and notes are saved independently (different buttons)
 // and neither write should clobber the other field.
 export async function setFridayAttendance(date, participantTokens) {

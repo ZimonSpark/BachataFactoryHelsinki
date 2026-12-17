@@ -107,8 +107,18 @@ service cloud.firestore {
 
     // Team calendar (per-Friday attendance for the team). Purely an internal admin
     // planning tool — never exposed to dancers, so it's admin-only end to end.
+    // Attendance of a finished season is history: dates before 2027 (Autumn 2026) can no
+    // longer be changed. Raise the cut-off when the next season is archived.
     match /calendarAttendance/{date} {
-      allow read, write: if isAdmin();
+      allow read: if isAdmin();
+      allow write: if isAdmin() && date >= "2027-01-01";
+    }
+
+    // Frozen snapshots of finished seasons (calendar.html shows them read-only). Written
+    // once with owner access (CLI/console), never by the site.
+    match /seasonArchives/{seasonId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // Team status (team.html), one doc per team member keyed by their dancer token.
