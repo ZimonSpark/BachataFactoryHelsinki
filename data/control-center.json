@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T12:35:00+02:00",
+  "updatedAt": "2026-12-17T11:09:30+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -110,10 +110,10 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": 0
+        "Unfollowed this run": "131"
       },
-      "lastRunAt": "2026-12-13T14:21:40+02:00",
-      "lastStatus": "skipped"
+      "lastRunAt": "2026-12-17T11:09:30+02:00",
+      "lastStatus": "ok"
     },
     {
       "id": "ig-party-notes",
@@ -133,6 +133,25 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-17T09:11:23+02:00",
+      "finishedAt": "2026-12-17T11:09:30+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 131 accounts that didn't follow back after 21 days; 0 left for tomorrow",
+      "metrics": {
+        "Unfollowed": 131,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 0
+      },
+      "details": [
+        {
+          "kind": "updated",
+          "title": "Unfollow clean-up",
+          "note": "131 of 131 candidates unfollowed, no Instagram warnings; pause between unfollows shortened to 25-35 s per Simon's 17 Dec change"
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-16T12:18:00+02:00",
@@ -2668,71 +2687,71 @@
         "date": "2026-11-13",
         "followed": 22,
         "followedBack": 3,
-        "waiting": 11,
-        "unfollowed": 8
+        "waiting": 6,
+        "unfollowed": 13
       },
       {
         "date": "2026-11-15",
         "followed": 49,
         "followedBack": 16,
-        "waiting": 33,
-        "unfollowed": 0
+        "waiting": 18,
+        "unfollowed": 15
       },
       {
         "date": "2026-11-16",
         "followed": 17,
         "followedBack": 6,
-        "waiting": 11,
-        "unfollowed": 0
+        "waiting": 4,
+        "unfollowed": 7
       },
       {
         "date": "2026-11-17",
         "followed": 60,
         "followedBack": 18,
-        "waiting": 42,
-        "unfollowed": 0
+        "waiting": 6,
+        "unfollowed": 36
       },
       {
         "date": "2026-11-18",
         "followed": 60,
         "followedBack": 16,
-        "waiting": 44,
-        "unfollowed": 0
+        "waiting": 21,
+        "unfollowed": 23
       },
       {
         "date": "2026-11-19",
         "followed": 8,
         "followedBack": 1,
-        "waiting": 7,
-        "unfollowed": 0
+        "waiting": 5,
+        "unfollowed": 2
       },
       {
         "date": "2026-11-20",
         "followed": 20,
         "followedBack": 5,
-        "waiting": 15,
-        "unfollowed": 0
+        "waiting": 10,
+        "unfollowed": 5
       },
       {
         "date": "2026-11-23",
         "followed": 44,
         "followedBack": 7,
-        "waiting": 37,
-        "unfollowed": 0
+        "waiting": 28,
+        "unfollowed": 9
       },
       {
         "date": "2026-11-24",
         "followed": 40,
         "followedBack": 10,
-        "waiting": 30,
-        "unfollowed": 0
+        "waiting": 7,
+        "unfollowed": 23
       },
       {
         "date": "2026-11-25",
         "followed": 31,
         "followedBack": 11,
-        "waiting": 20,
-        "unfollowed": 0
+        "waiting": 14,
+        "unfollowed": 6
       },
       {
         "date": "2026-11-26",
@@ -2863,6 +2882,6 @@
     ],
     "snapshotAt": "2026-12-15T20:32:05Z",
     "followers": 748,
-    "following": 1126
+    "following": 995
   }
 }
