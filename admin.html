@@ -122,7 +122,11 @@
       const followerCount = dancers.filter((d) => d.role === "F").length;
       const bothCount = dancers.filter((d) => d.role === "LF").length;
       const teamDancers = dancers.filter((d) => d.inTeam);
-      const waitingListDancers = dancers.filter((d) => !d.inTeam && d.waitingList);
+      // Waiting-list people split by approval: unapproved ones are "requests" (from the
+      // about page's "Request to join" form); approving one moves it into the waiting list.
+      const allWaitingList = dancers.filter((d) => !d.inTeam && d.waitingList);
+      const requestDancers = allWaitingList.filter((d) => d.status !== "approved");
+      const waitingListDancers = allWaitingList.filter((d) => d.status === "approved");
       const pendingDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status !== "approved");
       const approvedDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status === "approved");
 
@@ -152,7 +156,7 @@
               <span class="stat-label">Waiting for connection</span>
             </div>
             <div class="stat">
-              <span class="stat-number">${waitingListDancers.length}</span>
+              <span class="stat-number">${allWaitingList.length}</span>
               <span class="stat-label">On waiting list</span>
             </div>
             <div class="stat">
@@ -186,6 +190,10 @@
               ${waitingListDancers.length ? waitingListDancers.map(dancerRow).join("") : `<p class="muted">Nobody on the waiting list yet.</p>`}
             </div>
           </details>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1.2rem">Requests waiting for approval${requestDancers.length ? ` (${requestDancers.length})` : ""}</h2>
+          ${requestDancers.length ? requestDancers.map(dancerRow).join("") : `<p class="muted">No requests waiting for approval.</p>`}
         </div>
         <div class="card">
           <h2 style="font-size:1.2rem">Nomination waiting for approval</h2>
