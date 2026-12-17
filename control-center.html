@@ -219,7 +219,7 @@
       { key: "unfollowed", label: "Unfollowed by us", color: "var(--fl-unf)" }
     ];
     const DAILY_CAP = 60;
-    let flRange = "30";
+    let flRange = "90";
     const dayKey = d => d.toISOString().slice(0, 10);
     const helsinkiToday = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Helsinki" }));
     const fmtDay = (iso, opts) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
