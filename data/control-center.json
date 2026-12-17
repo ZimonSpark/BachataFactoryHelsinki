@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T12:45:00+02:00",
+  "updatedAt": "2026-12-17T14:11:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -110,9 +110,9 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": "131"
+        "Unfollowed this run": "85"
       },
-      "lastRunAt": "2026-12-17T11:09:30+02:00",
+      "lastRunAt": "2026-12-17T14:11:00+02:00",
       "lastStatus": "ok"
     },
     {
@@ -133,6 +133,37 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-17T12:45:24+02:00",
+      "finishedAt": "2026-12-17T14:11:00+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 1 account and cancelled 84 old follow requests that got no follow-back after 21 days; 1 profile wouldn't load and is left for tomorrow",
+      "metrics": {
+        "Unfollowed": 1,
+        "Requests cancelled": 84,
+        "Left for tomorrow": 1,
+        "Gone/already not following": 49,
+        "Still followed (left alone)": 1
+      },
+      "details": [
+        {
+          "kind": "updated",
+          "title": "Clean-up candidates",
+          "note": "1 of 1 unfollowed"
+        },
+        {
+          "kind": "updated",
+          "title": "Checked on profile",
+          "note": "134 of 135 checked: 84 pending requests cancelled, 39 already not followed, 10 accounts gone, 1 followed (left alone)"
+        },
+        {
+          "kind": "skipped",
+          "title": "1 profile showed a blank page",
+          "note": "Left for the next run"
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-17T12:35:04+02:00",
@@ -2699,85 +2730,85 @@
         "date": "2026-11-11",
         "followed": 3,
         "followedBack": 0,
-        "waiting": 3,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 3
       },
       {
         "date": "2026-11-12",
         "followed": 48,
         "followedBack": 10,
-        "waiting": 16,
-        "unfollowed": 22
+        "waiting": 0,
+        "unfollowed": 38
       },
       {
         "date": "2026-11-13",
         "followed": 22,
         "followedBack": 3,
-        "waiting": 6,
-        "unfollowed": 13
+        "waiting": 0,
+        "unfollowed": 19
       },
       {
         "date": "2026-11-15",
         "followed": 49,
         "followedBack": 16,
-        "waiting": 18,
-        "unfollowed": 15
+        "waiting": 0,
+        "unfollowed": 33
       },
       {
         "date": "2026-11-16",
         "followed": 17,
         "followedBack": 6,
-        "waiting": 4,
-        "unfollowed": 7
+        "waiting": 0,
+        "unfollowed": 11
       },
       {
         "date": "2026-11-17",
         "followed": 60,
         "followedBack": 19,
-        "waiting": 5,
-        "unfollowed": 36
+        "waiting": 1,
+        "unfollowed": 40
       },
       {
         "date": "2026-11-18",
         "followed": 60,
         "followedBack": 16,
-        "waiting": 21,
-        "unfollowed": 23
+        "waiting": 1,
+        "unfollowed": 43
       },
       {
         "date": "2026-11-19",
         "followed": 8,
         "followedBack": 1,
-        "waiting": 5,
-        "unfollowed": 2
+        "waiting": 0,
+        "unfollowed": 7
       },
       {
         "date": "2026-11-20",
         "followed": 20,
         "followedBack": 5,
-        "waiting": 10,
-        "unfollowed": 5
+        "waiting": 0,
+        "unfollowed": 15
       },
       {
         "date": "2026-11-23",
         "followed": 44,
         "followedBack": 7,
-        "waiting": 28,
-        "unfollowed": 9
+        "waiting": 0,
+        "unfollowed": 37
       },
       {
         "date": "2026-11-24",
         "followed": 40,
         "followedBack": 10,
-        "waiting": 7,
-        "unfollowed": 23
+        "waiting": 0,
+        "unfollowed": 30
       },
       {
         "date": "2026-11-25",
         "followed": 31,
         "followedBack": 12,
-        "waiting": 13,
-        "unfollowed": 6
+        "waiting": 0,
+        "unfollowed": 19
       },
       {
         "date": "2026-11-26",
@@ -2908,6 +2939,6 @@
     ],
     "snapshotAt": "2026-12-17T10:43:40Z",
     "followers": 762,
-    "following": 1031
+    "following": 1030
   }
 }
