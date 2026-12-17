@@ -202,7 +202,9 @@
         ${
           locked
             ? `<div class="notice error" style="margin-bottom:1rem">The deadline to mark absences has passed. In need, contact Simon.</div>`
-            : `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until Friday 1 January 2027 at 23:59, at most ${MAX_TEAM_ABSENCES} in total.</div>`
+            : // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan
+              // 23:59) on purpose: answers by year end, with a quiet grace day.
+              `<div class="notice info" style="margin-bottom:1rem">Press <strong>Confirm</strong> for the Fridays you'll be there. You can mark, edit or cancel absences until Thursday 31 December 2026 at 23:59, at most ${MAX_TEAM_ABSENCES} in total.</div>`
         }
 
         ${months
