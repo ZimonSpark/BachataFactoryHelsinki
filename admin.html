@@ -33,9 +33,11 @@
       listNameChangeLog,
       syncWaitingListSignups,
       migrateInterestedToWaitingList,
-    } from "./js/data.js";
+    } from "./js/data.js?v=20261217";
     import { escapeHtml, formatDate } from "./js/util.js";
-    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js";
+    // ?v= stops a stale cached copy breaking the page. dancer-row.js imports data.js with the
+    // same ?v=, so both share one data.js (and one Firebase app): bump all three together.
+    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217";
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");
@@ -121,17 +123,20 @@
       const followerCount = dancers.filter((d) => d.role === "F").length;
       const bothCount = dancers.filter((d) => d.role === "LF").length;
       const teamDancers = dancers.filter((d) => d.inTeam);
+      // Past members who aren't in the current team get their own section, and stay out of
+      // the waiting-list / nomination sections below (a dancer is listed in one place only).
+      const pastTeamDancers = dancers.filter((d) => !d.inTeam && d.pastTeam);
       // Waiting-list people split by approval: unapproved ones are "requests" (from the
       // about page's "Request to join" form); approving one moves it into the waiting list.
-      const allWaitingList = dancers.filter((d) => !d.inTeam && d.waitingList);
+      const allWaitingList = dancers.filter((d) => !d.inTeam && !d.pastTeam && d.waitingList);
       const requestDancers = allWaitingList.filter((d) => d.status !== "approved");
       const waitingListDancers = allWaitingList.filter((d) => d.status === "approved");
       // Everyone still waiting for approval: nominees plus join requests (each person once).
       const waitingApprovalCount = new Set(
         [...nominees, ...requestDancers].filter((d) => d.status !== "approved" && !d.flaggedRed).map((d) => d.id)
       ).size;
-      const pendingDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status !== "approved");
-      const approvedDancers = dancers.filter((d) => !d.inTeam && !d.waitingList && d.status === "approved");
+      const pendingDancers = dancers.filter((d) => !d.inTeam && !d.pastTeam && !d.waitingList && d.status !== "approved");
+      const approvedDancers = dancers.filter((d) => !d.inTeam && !d.pastTeam && !d.waitingList && d.status === "approved");
 
       content.innerHTML = `
         ${MOCK_MODE ? `<div class="notice info">Local preview mode: showing mock data, nothing is saved.</div>` : ""}
@@ -182,6 +187,15 @@
             <div class="details-body">
               ${roleStats(teamDancers, "Total in team")}
               ${teamDancers.length ? teamDancers.map(dancerRow).join("") : `<p class="muted">No dancers in the team yet.</p>`}
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <details data-section="pastTeam"${isSectionOpen("pastTeam") ? " open" : ""}>
+            <summary class="section-summary">Past team members (${pastTeamDancers.length})</summary>
+            <div class="details-body">
+              ${roleStats(pastTeamDancers, "Past team members")}
+              ${pastTeamDancers.length ? pastTeamDancers.map(dancerRow).join("") : `<p class="muted">No past team members yet.</p>`}
             </div>
           </details>
         </div>

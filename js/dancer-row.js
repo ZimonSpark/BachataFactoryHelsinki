@@ -18,7 +18,8 @@ import {
   setInTeam,
   setRole,
   setWaitingList,
-} from "./data.js";
+  setPastTeam,
+} from "./data.js?v=20261217";
 
 export function inviteUrl(token) {
   // Built from a fixed root path rather than the current URL — admin pages can be
@@ -155,6 +156,7 @@ export function dancerRow(d) {
             approved
               ? `<div class="actions">
                   <button class="team-toggle${inTeam ? " in-team" : ""}" data-toggle-team="${escapeHtml(d.id)}">${inTeam ? "&#10003; Team" : "Team"}</button>
+                  <button class="team-toggle${d.pastTeam ? " in-team" : ""}" data-toggle-past-team="${escapeHtml(d.id)}" title="Has been a team member in a past season">${d.pastTeam ? "&#10003; Past team" : "Past team"}</button>
                 </div>`
               : ""
           }
@@ -181,6 +183,14 @@ export function wireDancerRowHandlers(container, refresh) {
       const nowInTeam = !btn.classList.contains("in-team");
       btn.disabled = true;
       await setInTeam(btn.dataset.toggleTeam, nowInTeam);
+      refresh();
+    });
+  });
+  container.querySelectorAll("[data-toggle-past-team]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const nowPastTeam = !btn.classList.contains("in-team");
+      btn.disabled = true;
+      await setPastTeam(btn.dataset.togglePastTeam, nowPastTeam);
       refresh();
     });
   });

@@ -447,6 +447,18 @@ export async function setInTeam(token, inTeam) {
   await firestore.updateDoc(firestore.doc(db, "dancers", token), { inTeam });
 }
 
+// "Has been a team member in a past season" (yes/no). Independent of inTeam: someone can
+// be both a past and a current member. The admin page lists people with pastTeam and not
+// inTeam under "Past team members".
+export async function setPastTeam(token, pastTeam) {
+  if (MOCK_MODE) {
+    mockDancers.get(token).pastTeam = pastTeam;
+    return;
+  }
+  const { db, firestore } = await getFirebase();
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), { pastTeam });
+}
+
 // Dance role, cycled ? -> L (leader) -> F (follower) -> LF (both) -> ? by the admin.
 // null means unset (shown as "?"); Firestore can't store undefined, so null it is.
 export async function setRole(token, role) {
