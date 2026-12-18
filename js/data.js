@@ -495,6 +495,17 @@ export async function setPricePerPractice(token, price) {
   });
 }
 
+// Admin: whether the dancer has paid for Spring 2027 (tick box in the calendar's team
+// member links). Admin-only bookkeeping; team.html doesn't show it.
+export async function setPaidSpring2027(token, paid) {
+  if (MOCK_MODE) {
+    mockDancers.get(token).paidSpring2027 = paid;
+    return;
+  }
+  const { db, firestore } = await getFirebase();
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), { paidSpring2027: paid });
+}
+
 // Dance role, cycled ? -> L (leader) -> F (follower) -> LF (both) -> ? by the admin.
 // null means unset (shown as "?"); Firestore can't store undefined, so null it is.
 export async function setRole(token, role) {

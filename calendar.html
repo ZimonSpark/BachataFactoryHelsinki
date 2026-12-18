@@ -44,8 +44,9 @@
       getSeasonArchive,
       submitTeamStatus,
       setPricePerPractice,
+      setPaidSpring2027,
       toDate,
-    } from "./js/data.js?v=20261218a";
+    } from "./js/data.js?v=20261218b";
     import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, pricePerPracticeFor, ABSENCE_DATES, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261218a";
 
     function teamUrl(token) {
@@ -364,6 +365,9 @@
             <input type="number" min="0" step="1" inputmode="numeric" style="width:5.5rem" data-price-input="${escapeHtml(d.id)}" value="${hasOwnPrice ? price : ""}" placeholder="${PRICE_PER_PRACTICE_EUR}" aria-label="Price per practice for ${escapeHtml(d.name)}" /> &euro;
             <button class="secondary" data-save-price="${escapeHtml(d.id)}">Save price</button>
             ${hasOwnPrice ? `<span class="confirmed-tag">personal price</span>` : `<span>(standard)</span>`}
+            <label style="display:inline-flex; align-items:center; gap:0.35rem; margin:0 0 0 0.6rem; cursor:pointer; color:${d.paidSpring2027 ? "#7fd18b" : "inherit"}">
+              <input type="checkbox" data-paid="${escapeHtml(d.id)}"${d.paidSpring2027 ? " checked" : ""} /> Paid
+            </label>
           </div>
           <div class="nominator-add-row" style="margin-top:0.3rem">
             <span class="invite-link" style="flex:1">${teamUrl(d.id)}</span>
@@ -372,11 +376,12 @@
         </div>`;
       };
       const sentCount = [...teamMembers, ...invitedMembers].filter((d) => sentByToken[d.id]).length;
+      const paidCount = [...teamMembers, ...invitedMembers].filter((d) => d.paidSpring2027).length;
       const teamLinksCard = season.fridays.some((f) => f.number)
         ? `
           <div class="card">
             <details${openDates.has("team-links") ? " open" : ""} data-team-links>
-              <summary><span class="friday-date">Team member links</span> <span class="friday-count">personal pages &middot; ${sentCount} of ${teamMembers.length + invitedMembers.length} sent</span></summary>
+              <summary><span class="friday-date">Team member links</span> <span class="friday-count">personal pages &middot; ${sentCount} of ${teamMembers.length + invitedMembers.length} sent &middot; ${paidCount} paid</span></summary>
               <div class="details-body">
                 <p class="muted" style="margin-top:0">Team members (${teamMembers.length})</p>
                 ${teamMembers.length ? teamMembers.map(linkRow).join("") : `<p class="muted">Nobody is in the team yet.</p>`}
@@ -453,6 +458,13 @@
           if (!confirm(msg)) return;
           btn.disabled = true;
           await submitTeamStatus(token, { absences: draft.absences, confirmed: draft.confirmed }, { joinTeam: joins });
+          renderCalendar({ showLoading: false });
+        });
+      });
+      content.querySelectorAll("[data-paid]").forEach((box) => {
+        box.addEventListener("change", async () => {
+          box.disabled = true;
+          await setPaidSpring2027(box.dataset.paid, box.checked);
           renderCalendar({ showLoading: false });
         });
       });
