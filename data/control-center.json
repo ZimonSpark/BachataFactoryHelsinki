@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T05:23:29+02:00",
+  "updatedAt": "2026-12-18T12:50:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-17T20:34:00+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-18T12:50:00+02:00",
+      "lastStatus": "warning",
       "stats": {
-        "Followed (last 7 days)": "232",
+        "Followed (last 7 days)": "228",
         "Follow-back rate (14 days)": "25%",
         "Daily cap": "50"
       }
@@ -133,6 +133,26 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-18T12:18:25+02:00",
+      "finishedAt": "2026-12-18T12:50:00+02:00",
+      "status": "warning",
+      "summary": "Followed 17 of 20 (0 following, 17 requested), skipped 9 without profile picture; stopped because Instagram showed 'Try Again Later' on the 18th follow. Following is paused until 19 Dec 12:49 (Helsinki); the unfollow clean-up and other Instagram tasks continue.",
+      "metrics": {
+        "Followed": 17,
+        "Requested": 17,
+        "Skipped (no picture)": 9,
+        "Today": 17
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Instagram rate limit",
+          "note": "'Try Again Later - We limit how often you can do certain things on Instagram, like following people'. 24 h follow-only pause set until 2026-12-19T10:49Z."
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-18T05:20:59+02:00",
@@ -3014,6 +3034,13 @@
         "followed": 50,
         "followedBack": 11,
         "waiting": 39,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-18",
+        "followed": 17,
+        "followedBack": 0,
+        "waiting": 17,
         "unfollowed": 0
       }
     ],
