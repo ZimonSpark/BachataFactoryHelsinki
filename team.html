@@ -34,7 +34,7 @@
     }, 8000);
   </script>
   <script type="module">
-    import { getDancerByToken, getTeamStatus, saveTeamStatus, submitTeamStatus, toDate } from "./js/data.js?v=20261217c";
+    import { getDancerByToken, getTeamStatus, saveTeamStatus, submitTeamStatus, toDate } from "./js/data.js?v=20261218a";
     import {
       escapeHtml,
       getQueryParam,
@@ -46,8 +46,8 @@
       formatMonthLabel,
       formatCountdown,
       ABSENCE_DATES,
-      PRICE_PER_PRACTICE_EUR,
-    } from "./js/util.js?v=20261217c";
+      pricePerPracticeFor,
+    } from "./js/util.js?v=20261218a";
 
     const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
     // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan 23:59)
@@ -192,6 +192,7 @@
       const sessionCount = SEASON_SPRING_2027.fridays.filter((f) => !f.offReason).length;
       const locked = isLocked();
       const firstName = (dancer.name || "").split(" ")[0];
+      const price = pricePerPracticeFor(dancer);
 
       const months = [];
       SEASON_SPRING_2027.fridays.forEach((f) => {
@@ -229,7 +230,7 @@
         <div class="card">
           <h2 style="font-size:1.2rem">Price</h2>
           <p style="margin-bottom:0">
-            To cover all expenses, we ask each member to contribute with ${PRICE_PER_PRACTICE_EUR}&nbsp;&euro; per
+            To cover all expenses, we ask each member to contribute with ${price}&nbsp;&euro; per
             participated practice. The money is also used for occasional teachers, based on the team&rsquo;s wishes and needs.
             The price includes free entry to the social party at Bachata Club Helsinki, right after practice, which normally costs 15&nbsp;&euro;.
             There will be a calculation at the bottom of this page, based on your confirmations.
@@ -250,8 +251,8 @@
         <div class="card total-card">
           <h2 style="font-size:1.2rem">Total cost</h2>
           <div class="total-line">
-            <span class="muted">${confirmed.length} confirmed ${confirmed.length === 1 ? "practice" : "practices"} &times; ${PRICE_PER_PRACTICE_EUR}&nbsp;&euro;</span>
-            <span class="total-amount">${confirmed.length * PRICE_PER_PRACTICE_EUR}&nbsp;&euro;*</span>
+            <span class="muted">${confirmed.length} confirmed ${confirmed.length === 1 ? "practice" : "practices"} &times; ${price}&nbsp;&euro;</span>
+            <span class="total-amount">${confirmed.length * price}&nbsp;&euro;*</span>
           </div>
           <p class="muted" style="margin: 0.8rem 0 0; font-size: 0.9rem">* Simon will contact you for the payment through MobilePay. It is one single payment for the whole season.</p>
         </div>

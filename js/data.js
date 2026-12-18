@@ -480,6 +480,21 @@ export async function setInvitedToTeam(token, invitedToTeam) {
   await firestore.updateDoc(firestore.doc(db, "dancers", token), changes);
 }
 
+// Admin: a personal price per practice for one dancer (team.html price + total), or null
+// to go back to the standard PRICE_PER_PRACTICE_EUR.
+export async function setPricePerPractice(token, price) {
+  if (MOCK_MODE) {
+    const d = mockDancers.get(token);
+    if (price === null) delete d.pricePerPractice;
+    else d.pricePerPractice = price;
+    return;
+  }
+  const { db, firestore } = await getFirebase();
+  await firestore.updateDoc(firestore.doc(db, "dancers", token), {
+    pricePerPractice: price === null ? firestore.deleteField() : price,
+  });
+}
+
 // Dance role, cycled ? -> L (leader) -> F (follower) -> LF (both) -> ? by the admin.
 // null means unset (shown as "?"); Firestore can't store undefined, so null it is.
 export async function setRole(token, role) {

@@ -269,6 +269,7 @@ label {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
+input[type="number"],
 textarea {
   width: 100%;
   padding: 0.65rem 0.8rem;

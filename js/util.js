@@ -121,6 +121,11 @@ export const MAX_TEAM_ABSENCES = 3;
 export const ABSENCE_DEADLINE_MS = new Date("2027-01-02T00:00:00+02:00").getTime();
 // Team members' contribution per confirmed practice (team.html price + total).
 export const PRICE_PER_PRACTICE_EUR = 20;
+// A dancer's own price when Simon set one (dancers/{token}.pricePerPractice), else the standard.
+export function pricePerPracticeFor(dancer) {
+  const p = dancer?.pricePerPractice;
+  return typeof p === "number" && Number.isFinite(p) && p >= 0 ? p : PRICE_PER_PRACTICE_EUR;
+}
 export const ABSENCE_DATES = SEASON_SPRING_2027.fridays.filter((f) => !f.offReason).map((f) => f.date);
 
 // "Fri 15.01"
