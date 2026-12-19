@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T22:29:46+02:00",
+  "updatedAt": "2026-12-19T05:50:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -112,8 +112,8 @@
       "stats": {
         "Unfollowed this run": "3"
       },
-      "lastRunAt": "2026-12-18T05:23:29+02:00",
-      "lastStatus": "ok"
+      "lastRunAt": "2026-12-19T05:50:00+02:00",
+      "lastStatus": "warning"
     },
     {
       "id": "ig-party-notes",
@@ -133,6 +133,37 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-19T05:21:12+02:00",
+      "finishedAt": "2026-12-19T05:50:00+02:00",
+      "status": "warning",
+      "summary": "Unfollowed 3 accounts and cancelled 22 old follow requests; 0 left for tomorrow. Warning: 3 of the 5 candidates actually follow us (missing from the follower copy) - 1 was unfollowed before this was noticed, 2 were left alone and added to the keep list.",
+      "metrics": {
+        "Unfollowed": 3,
+        "Requests cancelled": 22,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 10,
+        "Still followed (left alone)": 2
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Follower copy incomplete",
+          "note": "The follower copy had 766 of 778 followers. 3 of the 5 candidates turned up in a live search of our followers. 1 had already been unfollowed when this was noticed (Simon may want to follow them again, handle in the local log); the other 2 were added to the keep list in config.json."
+        },
+        {
+          "kind": "updated",
+          "title": "Unfollows",
+          "note": "Checked each remaining candidate against a live search of our followers before unfollowing. 2 non-followers unfollowed, plus 1 by mistake."
+        },
+        {
+          "kind": "updated",
+          "title": "Profile checks",
+          "note": "32 checked: 22 pending requests cancelled, 10 already not followed, 0 still followed."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-18T22:23:25+02:00",
@@ -2856,8 +2887,8 @@
         "date": "2026-11-12",
         "followed": 48,
         "followedBack": 9,
-        "waiting": 1,
-        "unfollowed": 38
+        "waiting": 0,
+        "unfollowed": 39
       },
       {
         "date": "2026-11-13",
@@ -2940,8 +2971,8 @@
         "date": "2026-11-27",
         "followed": 42,
         "followedBack": 8,
-        "waiting": 34,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 34
       },
       {
         "date": "2026-11-28",
@@ -3072,6 +3103,6 @@
     ],
     "snapshotAt": "2026-12-18T20:29:34Z",
     "followers": 766,
-    "following": 1069
+    "following": 1066
   }
 }
