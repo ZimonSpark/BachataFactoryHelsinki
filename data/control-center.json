@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T16:51:00+02:00",
+  "updatedAt": "2026-12-20T18:35:50+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,11 +35,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-20T16:51:00+02:00",
+      "lastRunAt": "2026-12-20T18:35:50+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": "265",
-        "Follow-back rate (14 days)": "25%",
+        "Followed (last 7 days)": "264",
+        "Follow-back rate (14 days)": "24%",
         "Daily cap": "50"
       }
     },
@@ -133,6 +133,26 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-20T18:18:00+02:00",
+      "finishedAt": "2026-12-20T18:35:50+02:00",
+      "status": "ok",
+      "summary": "Followed 10 (8 following, 2 requested), skipped 3 without a clear profile picture; daily target of 50 reached.",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 2,
+        "Skipped (no picture)": 3,
+        "Today": 50
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "10 follows from dancesocial_bachata_helsinki followers",
+          "note": "One click took a few seconds to register; it went through, no pause needed."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-20T16:18:50+02:00",
@@ -3203,9 +3223,9 @@
       },
       {
         "date": "2026-12-20",
-        "followed": 40,
+        "followed": 50,
         "followedBack": 3,
-        "waiting": 37,
+        "waiting": 47,
         "unfollowed": 0
       }
     ],
