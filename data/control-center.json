@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T22:31:31+02:00",
+  "updatedAt": "2026-12-20T05:22:05+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -110,10 +110,10 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": "3"
+        "Unfollowed this run": "1"
       },
-      "lastRunAt": "2026-12-19T05:50:00+02:00",
-      "lastStatus": "warning"
+      "lastRunAt": "2026-12-20T05:22:05+02:00",
+      "lastStatus": "ok"
     },
     {
       "id": "ig-party-notes",
@@ -133,6 +133,20 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-20T05:21:00+02:00",
+      "finishedAt": "2026-12-20T05:22:05+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 1 account that didn't follow back after 21 days; 0 left for tomorrow",
+      "metrics": {
+        "Unfollowed": 1,
+        "Requests cancelled": 0,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 0,
+        "Still followed (left alone)": 0
+      }
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-19T22:23:38+02:00",
@@ -3032,8 +3046,8 @@
         "date": "2026-11-28",
         "followed": 1,
         "followedBack": 0,
-        "waiting": 1,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 1
       },
       {
         "date": "2026-11-29",
@@ -3164,6 +3178,6 @@
     ],
     "snapshotAt": "2026-12-19T20:31:15Z",
     "followers": 790,
-    "following": 1083
+    "following": 1082
   }
 }
