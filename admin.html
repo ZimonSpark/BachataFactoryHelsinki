@@ -33,11 +33,11 @@
       listNameChangeLog,
       syncWaitingListSignups,
       migrateInterestedToWaitingList,
-    } from "./js/data.js?v=20261217c";
+    } from "./js/data.js?v=20261222a";
     import { escapeHtml, formatDate } from "./js/util.js";
     // ?v= stops a stale cached copy breaking the page. dancer-row.js imports data.js with the
     // same ?v=, so both share one data.js (and one Firebase app): bump all three together.
-    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261217c";
+    import { dancerRow, inviteUrl, wireDancerRowHandlers, startCountdownTicker } from "./js/dancer-row.js?v=20261222a";
 
     const content = document.getElementById("content");
     const who = document.getElementById("who");
@@ -97,8 +97,117 @@
       `;
     }
 
+    // A dancer's row stays where it was first shown until the page is reloaded, even when a
+    // button press (Past team, Invited to team, Approve, ...) makes them belong in another
+    // section. Moving it straight away made the row vanish from under the cursor.
+    const SECTION_NAMES = {
+      team: "Dancers in the team",
+      invited: "Dancers invited to the team",
+      pastTeam: "Past team members",
+      waitingList: "Waiting list",
+      requests: "Requests waiting for approval",
+      pending: "Nomination waiting for approval",
+      nominated: "Nominated dancers",
+    };
+    // Each dancer belongs in one section only, in this order of precedence:
+    // team > invited to team > past team > waiting list / nominations.
+    function sectionOf(d) {
+      if (d.inTeam) return "team";
+      if (d.invitedToTeam) return "invited";
+      if (d.pastTeam) return "pastTeam";
+      // Waiting-list people split by approval: unapproved ones are "requests" (from the
+      // about page's "Request to join" form); approving one moves it into the waiting list.
+      if (d.waitingList) return d.status === "approved" ? "waitingList" : "requests";
+      return d.status === "approved" ? "nominated" : "pending";
+    }
+    let placements = new Map(); // dancer id -> { section, order } as first shown
+
+    function sectionRows(dancers, section, emptyText) {
+      const rows = dancers
+        .filter((d) => placements.get(d.id).section === section)
+        .sort((a, b) => placements.get(a.id).order - placements.get(b.id).order);
+      if (!rows.length) return `<p class="muted">${emptyText}</p>`;
+      return rows
+        .map((d) => {
+          const actual = sectionOf(d);
+          return dancerRow(d, actual === section ? "" : `Now in &ldquo;${SECTION_NAMES[actual]}&rdquo;. The row moves there when you reload the page.`);
+        })
+        .join("");
+    }
+
+    // Remembers what the admin is looking at (scroll position relative to the clicked button,
+    // open Details, unsaved text) and returns a function that puts it back after a re-render.
+    let lastClickedToken = null;
+    let lastClickedButton = null; // selector of the button within its row, e.g. "[data-toggle-team]"
+    content.addEventListener(
+      "click",
+      (e) => {
+        lastClickedToken = e.target.closest(".dancer-row")?.dataset.token ?? null;
+        const action = e.target.closest(".dancer-row button")?.getAttributeNames().find((name) => name.startsWith("data-"));
+        lastClickedButton = action ? `[${action}]` : null;
+      },
+      true
+    );
+    const findRow = (token) => content.querySelector(`.dancer-row[data-token="${CSS.escape(token)}"]`);
+    function captureView() {
+      const scrollY = window.scrollY;
+      const rows = [...content.querySelectorAll(".dancer-row")];
+      const openTokens = rows.filter((row) => row.querySelector("details").open).map((row) => row.dataset.token);
+      const editingTokens = [...content.querySelectorAll(".nominator-list.editing")].map((el) => el.dataset.nominatorList);
+      const nameLogOpen = !!document.getElementById("name-log")?.open;
+      const drafts = [...content.querySelectorAll("input[id], textarea[id]")]
+        .filter((el) => el.value !== el.defaultValue)
+        .map((el) => [el.id, el.value]);
+      const active = document.activeElement;
+      const focus = active?.id && content.contains(active) && active.matches("input, textarea")
+        ? { id: active.id, start: active.selectionStart, end: active.selectionEnd }
+        : null;
+      const clickedRow = lastClickedToken && findRow(lastClickedToken);
+      const clickedButton = lastClickedButton && clickedRow?.querySelector(lastClickedButton);
+      const buttonRect = clickedButton?.getBoundingClientRect();
+      const buttonTop = buttonRect?.height && buttonRect.bottom > 0 && buttonRect.top < window.innerHeight ? buttonRect.top : null;
+      const buttonAnchor = { token: lastClickedToken, selector: lastClickedButton };
+      // Otherwise rows on screen, the clicked one first: the first that still exists keeps its position.
+      const anchors = rows
+        .map((row) => ({ token: row.dataset.token, rect: row.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight)
+        .map(({ token, rect }) => ({ token, top: rect.top }))
+        .sort((a, b) => (b.token === lastClickedToken) - (a.token === lastClickedToken));
+
+      return function restoreView() {
+        openTokens.forEach((token) => {
+          const details = findRow(token)?.querySelector("details");
+          if (details) details.open = true;
+        });
+        editingTokens.forEach((token) => {
+          content.querySelector(`[data-nominator-list="${CSS.escape(token)}"]`)?.classList.add("editing");
+        });
+        document.getElementById("name-log").open = nameLogOpen;
+        drafts.forEach(([id, value]) => {
+          const el = document.getElementById(id);
+          if (el) el.value = value;
+        });
+        if (focus) {
+          const el = document.getElementById(focus.id);
+          el?.focus({ preventScroll: true });
+          el?.setSelectionRange(focus.start, focus.end);
+        }
+        window.scrollTo(0, scrollY);
+        const button = buttonTop !== null && findRow(buttonAnchor.token)?.querySelector(buttonAnchor.selector);
+        if (button) {
+          window.scrollBy(0, button.getBoundingClientRect().top - buttonTop);
+          return;
+        }
+        const anchor = anchors.find(({ token }) => findRow(token));
+        if (anchor) window.scrollBy(0, findRow(anchor.token).getBoundingClientRect().top - anchor.top);
+      };
+    }
+
+    let latestRender = 0;
     async function renderDashboard({ showLoading = true } = {}) {
+      const thisRender = ++latestRender;
       if (showLoading) {
+        placements = new Map();
         content.innerHTML = `<p class="muted">Loading dancers&hellip;</p>`;
       }
       // fold any new public waiting-list sign-ups into dancer records first
@@ -110,7 +219,8 @@
         return null;
       });
       if (migration) dancers = await listAllDancers();
-      const scrollY = window.scrollY;
+      // a newer button press is already re-rendering with fresher data
+      if (thisRender !== latestRender) return;
 
       refreshPublicStats(dancers).catch((err) => console.error("Failed to refresh public stats", err));
 
@@ -122,24 +232,22 @@
       const leaderCount = dancers.filter((d) => d.role === "L").length;
       const followerCount = dancers.filter((d) => d.role === "F").length;
       const bothCount = dancers.filter((d) => d.role === "LF").length;
-      const teamDancers = dancers.filter((d) => d.inTeam);
-      // Each dancer is listed in one section only, in this order of precedence:
-      // team > invited to team > past team > waiting list / nominations.
-      const invitedDancers = dancers.filter((d) => !d.inTeam && d.invitedToTeam);
-      const pastTeamDancers = dancers.filter((d) => !d.inTeam && !d.invitedToTeam && d.pastTeam);
-      const inOtherSection = (d) => d.inTeam || d.invitedToTeam || d.pastTeam;
-      // Waiting-list people split by approval: unapproved ones are "requests" (from the
-      // about page's "Request to join" form); approving one moves it into the waiting list.
-      const allWaitingList = dancers.filter((d) => !inOtherSection(d) && d.waitingList);
-      const requestDancers = allWaitingList.filter((d) => d.status !== "approved");
-      const waitingListDancers = allWaitingList.filter((d) => d.status === "approved");
+      const inSection = (section) => dancers.filter((d) => sectionOf(d) === section);
+      const teamDancers = inSection("team");
+      const invitedDancers = inSection("invited");
+      const pastTeamDancers = inSection("pastTeam");
+      const requestDancers = inSection("requests");
+      const waitingListDancers = inSection("waitingList");
+      const approvedDancers = inSection("nominated");
       // Everyone still waiting for approval: nominees plus join requests (each person once).
       const waitingApprovalCount = new Set(
         [...nominees, ...requestDancers].filter((d) => d.status !== "approved" && !d.flaggedRed).map((d) => d.id)
       ).size;
-      const pendingDancers = dancers.filter((d) => !inOtherSection(d) && !d.waitingList && d.status !== "approved");
-      const approvedDancers = dancers.filter((d) => !inOtherSection(d) && !d.waitingList && d.status === "approved");
+      dancers.forEach((d) => {
+        if (!placements.has(d.id)) placements.set(d.id, { section: sectionOf(d), order: placements.size });
+      });
 
+      const restoreView = captureView();
       content.innerHTML = `
         ${MOCK_MODE ? `<div class="notice info">Local preview mode: showing mock data, nothing is saved.</div>` : ""}
         ${
@@ -188,7 +296,7 @@
             <summary class="section-summary">Dancers in the team (${teamDancers.length})</summary>
             <div class="details-body">
               ${roleStats(teamDancers, "Total in team")}
-              ${teamDancers.length ? teamDancers.map(dancerRow).join("") : `<p class="muted">No dancers in the team yet.</p>`}
+              ${sectionRows(dancers, "team", "No dancers in the team yet.")}
             </div>
           </details>
         </div>
@@ -198,7 +306,7 @@
             <div class="details-body">
               <p class="muted" style="margin-top:0">They get a personal team calendar link (see the Team calendar page) and join the team automatically when they send their answers.</p>
               ${roleStats(invitedDancers, "Invited")}
-              ${invitedDancers.length ? invitedDancers.map(dancerRow).join("") : `<p class="muted">Nobody invited yet.</p>`}
+              ${sectionRows(dancers, "invited", "Nobody invited yet.")}
             </div>
           </details>
         </div>
@@ -207,7 +315,7 @@
             <summary class="section-summary">Past team members (${pastTeamDancers.length})</summary>
             <div class="details-body">
               ${roleStats(pastTeamDancers, "Past team members")}
-              ${pastTeamDancers.length ? pastTeamDancers.map(dancerRow).join("") : `<p class="muted">No past team members yet.</p>`}
+              ${sectionRows(dancers, "pastTeam", "No past team members yet.")}
             </div>
           </details>
         </div>
@@ -216,28 +324,28 @@
             <summary class="section-summary">Waiting list (${waitingListDancers.length})</summary>
             <div class="details-body">
               ${roleStats(waitingListDancers, "On waiting list")}
-              ${waitingListDancers.length ? waitingListDancers.map(dancerRow).join("") : `<p class="muted">Nobody on the waiting list yet.</p>`}
+              ${sectionRows(dancers, "waitingList", "Nobody on the waiting list yet.")}
             </div>
           </details>
         </div>
         <div class="card">
           <h2 style="font-size:1.2rem">Requests waiting for approval${requestDancers.length ? ` (${requestDancers.length})` : ""}</h2>
-          ${requestDancers.length ? requestDancers.map(dancerRow).join("") : `<p class="muted">No requests waiting for approval.</p>`}
+          ${sectionRows(dancers, "requests", "No requests waiting for approval.")}
         </div>
         <div class="card">
           <h2 style="font-size:1.2rem">Nomination waiting for approval</h2>
-          ${pendingDancers.length ? pendingDancers.map(dancerRow).join("") : `<p class="muted">No nominations waiting for approval.</p>`}
+          ${sectionRows(dancers, "pending", "No nominations waiting for approval.")}
         </div>
         <div class="card">
           <details data-section="nominated"${isSectionOpen("nominated") ? " open" : ""}>
             <summary class="section-summary">Nominated dancers (${approvedDancers.length})</summary>
             <div class="details-body">
-              ${approvedDancers.length ? approvedDancers.map(dancerRow).join("") : `<p class="muted">No approved dancers yet.</p>`}
+              ${sectionRows(dancers, "nominated", "No approved dancers yet.")}
             </div>
           </details>
         </div>
         <div class="card">
-          <details>
+          <details id="name-log">
             <summary style="font-size:1.2rem">Name change log${nameLog.length ? ` (${nameLog.length})` : ""}</summary>
             <div class="details-body">
               ${
@@ -263,7 +371,7 @@
           <div id="seed-message"></div>
         </div>
       `;
-      window.scrollTo(0, scrollY);
+      restoreView();
 
       content.querySelectorAll("details[data-section]").forEach((el) => {
         el.addEventListener("toggle", rememberSections);
@@ -276,6 +384,7 @@
         const contact = document.getElementById("seedContact").value;
         try {
           const token = await addDancerManually({ name, contact });
+          e.target.reset();
           await renderDashboard({ showLoading: false });
           document.getElementById("seed-message").innerHTML = `<div class="notice success">Created invite for ${escapeHtml(name)}: <span class="invite-link">${inviteUrl(token)}</span></div>`;
         } catch (err) {

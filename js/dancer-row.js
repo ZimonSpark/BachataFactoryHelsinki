@@ -20,7 +20,7 @@ import {
   setWaitingList,
   setPastTeam,
   setInvitedToTeam,
-} from "./data.js?v=20261217c";
+} from "./data.js?v=20261222a";
 
 export function inviteUrl(token) {
   // Built from a fixed root path rather than the current URL — admin pages can be
@@ -43,7 +43,8 @@ export function adminCountdownText(deadlineMs, sentCount) {
     : `${remaining} left &middot; ${sentCount}/5 nominated`;
 }
 
-export function dancerRow(d) {
+// `movedNote` (trusted HTML) is shown on a row that now belongs in another section.
+export function dancerRow(d, movedNote = "") {
   const approved = d.status === "approved";
   const nominators = d.receivedNominators || [];
   const sentNames = d.sentNominatedNames || [];
@@ -98,6 +99,7 @@ export function dancerRow(d) {
         ${!approved ? `<button data-approve="${escapeHtml(d.id)}">Approve</button>` : ""}
         <button class="secondary icon-button" data-delete="${escapeHtml(d.id)}" data-name-key="${escapeHtml(d.nameKey || "")}" aria-label="Delete nomination" title="Delete nomination">&#128465;</button>
       </div>
+      ${movedNote ? `<p class="muted" style="margin:0.4rem 0 0">${movedNote}</p>` : ""}
       <details>
         <summary>Details</summary>
         <div class="details-body">
@@ -239,6 +241,7 @@ export function wireDancerRowHandlers(container, refresh) {
       if (!input.value.trim()) return;
       btn.disabled = true;
       await addNominator(token, input.value);
+      input.value = "";
       refresh();
     });
   });
