@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T05:23:29+02:00",
+  "updatedAt": "2026-12-22T12:49:33+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,12 +35,12 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-17T20:34:00+02:00",
+      "lastRunAt": "2026-12-22T12:49:33+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": "232",
+        "Followed (last 7 days)": 305,
         "Follow-back rate (14 days)": "25%",
-        "Daily cap": "50"
+        "Daily cap": 50
       }
     },
     {
@@ -56,11 +56,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-17T22:30:42+02:00",
+      "lastRunAt": "2026-12-21T22:31:06+02:00",
       "lastStatus": "warning",
       "stats": {
-        "Followers": "772",
-        "Following": "1063",
+        "Followers": "814",
+        "Following": "1,130",
         "Follow-back rate (14 days)": "25%"
       }
     },
@@ -93,7 +93,7 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-08T09:06:00+02:00",
+      "lastRunAt": "2026-12-22T10:31:45+02:00",
       "lastStatus": "skipped"
     },
     {
@@ -110,9 +110,9 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": "3"
+        "Unfollowed this run": "12"
       },
-      "lastRunAt": "2026-12-18T05:23:29+02:00",
+      "lastRunAt": "2026-12-22T05:32:55+02:00",
       "lastStatus": "ok"
     },
     {
@@ -133,6 +133,330 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-22T12:18:00+02:00",
+      "finishedAt": "2026-12-22T12:49:33+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (18 following, 2 requested), skipped 21 without a clear profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 2,
+        "Skipped (no picture)": 21,
+        "Today": 20
+      }
+    },
+    {
+      "taskId": "ig-friday-highlight",
+      "startedAt": "2026-12-22T10:31:00+02:00",
+      "finishedAt": "2026-12-22T10:31:45+02:00",
+      "status": "skipped",
+      "summary": "No stories Fri–Mon 18.12.–21.12., so no highlight was created.",
+      "metrics": {
+        "Stories in window": 0,
+        "In highlight": 0
+      }
+    },
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-22T05:21:27+02:00",
+      "finishedAt": "2026-12-22T05:32:55+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 12 accounts that didn't follow back after 21 days and cancelled 4 old pending follow requests; 0 left for tomorrow",
+      "metrics": {
+        "Unfollowed": 12,
+        "Requests cancelled": 4,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 1,
+        "Still followed (left alone)": 0
+      }
+    },
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2026-12-21T22:23:47+02:00",
+      "finishedAt": "2026-12-21T22:31:06+02:00",
+      "status": "warning",
+      "summary": "814 followers (+12 / -0), 1,130 following; 12 follow-backs. Following list incomplete: got 1,065 of 1,130, losses not counted.",
+      "metrics": {
+        "Followers": 814,
+        "New followers": 12,
+        "Lost followers": 0,
+        "Follow-backs": 12,
+        "Following": 1130
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Following list incomplete",
+          "note": "Got 1,065 of 1,130; earlier list members kept, losses not counted. Followers list complete (816 read)."
+        }
+      ]
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-21T20:19:00+02:00",
+      "finishedAt": "2026-12-21T20:35:00+02:00",
+      "status": "ok",
+      "summary": "Followed 10 (1 following, 9 requested), skipped 0 without profile picture; today's target of 50 reached",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 9,
+        "Skipped (no picture)": 0,
+        "Today": 50
+      }
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-21T16:18:59+02:00",
+      "finishedAt": "2026-12-21T16:48:17+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (19 following, 1 requested) from one source account, skipped 0 without profile picture. 40 of 50 today.",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 1,
+        "Skipped (no picture)": 0,
+        "Today": 40
+      }
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-21T12:18:00+02:00",
+      "finishedAt": "2026-12-21T12:57:00+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (0 following, 20 requested), skipped 1 without profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 20,
+        "Skipped (no picture)": 1,
+        "Today": 20
+      }
+    },
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-21T05:21:28+02:00",
+      "finishedAt": "2026-12-21T05:49:00+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 9 accounts that didn't follow back after 21 days and cancelled 20 old pending follow requests; 0 left for tomorrow",
+      "metrics": {
+        "Unfollowed": 9,
+        "Requests cancelled": 20,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 4,
+        "Still followed (left alone)": 0
+      }
+    },
+    {
+      "summary": "803 followers (+15 / -1), 1,116 following; 13 follow-backs. Following list incomplete: got 1,066 of 1,116, losses not counted.",
+      "finishedAt": "2026-12-20T22:31:27+02:00",
+      "details": [
+        {
+          "title": "Following list incomplete",
+          "note": "Got 1,066 of 1,116; earlier list members kept, losses not counted. Followers list complete (804 read).",
+          "kind": "warning"
+        }
+      ],
+      "startedAt": "2026-12-20T22:23:45+02:00",
+      "status": "warning",
+      "taskId": "ig-followers-sync",
+      "metrics": {
+        "Followers": 803,
+        "New followers": 15,
+        "Lost followers": 1,
+        "Follow-backs": 13,
+        "Following": 1116
+      }
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-20T18:18:00+02:00",
+      "finishedAt": "2026-12-20T18:35:50+02:00",
+      "status": "ok",
+      "summary": "Followed 10 (8 following, 2 requested), skipped 3 without a clear profile picture; daily target of 50 reached.",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 2,
+        "Skipped (no picture)": 3,
+        "Today": 50
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "10 follows from dancesocial_bachata_helsinki followers",
+          "note": "One click took a few seconds to register; it went through, no pause needed."
+        }
+      ]
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-20T16:18:50+02:00",
+      "finishedAt": "2026-12-20T16:51:00+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (0 following, 20 requested), skipped 1 without profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 20,
+        "Skipped (no picture)": 1,
+        "Today": 40
+      }
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-20T12:18:00+02:00",
+      "finishedAt": "2026-12-20T12:49:00+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (12 following, 8 requested), skipped 0 without profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 8,
+        "Skipped (no picture)": 0,
+        "Today": 20
+      }
+    },
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-20T05:21:00+02:00",
+      "finishedAt": "2026-12-20T05:22:05+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 1 account that didn't follow back after 21 days; 0 left for tomorrow",
+      "metrics": {
+        "Unfollowed": 1,
+        "Requests cancelled": 0,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 0,
+        "Still followed (left alone)": 0
+      }
+    },
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2026-12-19T22:23:38+02:00",
+      "finishedAt": "2026-12-19T22:31:31+02:00",
+      "status": "warning",
+      "summary": "790 followers (+24 / -0), 1083 following; 13 follow-backs. Following list incomplete: got 1035 of 1086, losses not counted.",
+      "metrics": {
+        "Followers": 790,
+        "New followers": 24,
+        "Lost followers": 0,
+        "Follow-backs": 13,
+        "Following": 1083
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Following list incomplete",
+          "note": "Instagram stopped loading at 1035 of 1086; previous members kept, drops not counted. Followers list complete (790 vs 788 shown)."
+        }
+      ]
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-19T20:18:44+02:00",
+      "finishedAt": "2026-12-19T18:35:35Z",
+      "status": "ok",
+      "summary": "Followed 10 (0 following, 10 requested), skipped 0 without profile picture; today's 50 target reached",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 10,
+        "Skipped (no picture)": 0,
+        "Today": 50
+      },
+      "details": [
+        {
+          "kind": "created",
+          "title": "10 follow requests sent",
+          "note": "All from source babagen2 (20:13 slot catch-up to 50/day)"
+        }
+      ]
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-19T14:18:00+02:00",
+      "finishedAt": "2026-12-19T15:17:34+02:00",
+      "status": "ok",
+      "summary": "Followed 40 (10 following, 30 requested) from one source after yesterday's pause ended, skipped 25 without profile picture; no Instagram warnings.",
+      "metrics": {
+        "Followed": 40,
+        "Requested": 30,
+        "Skipped (no picture)": 25,
+        "Today": 40
+      }
+    },
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2026-12-19T05:21:12+02:00",
+      "finishedAt": "2026-12-19T05:50:00+02:00",
+      "status": "warning",
+      "summary": "Unfollowed 3 accounts and cancelled 22 old follow requests; 0 left for tomorrow. Warning: 3 of the 5 candidates actually follow us (missing from the follower copy) - 1 was unfollowed before this was noticed, 2 were left alone and added to the keep list.",
+      "metrics": {
+        "Unfollowed": 3,
+        "Requests cancelled": 22,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 10,
+        "Still followed (left alone)": 2
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Follower copy incomplete",
+          "note": "The follower copy had 766 of 778 followers. 3 of the 5 candidates turned up in a live search of our followers. 1 had already been unfollowed when this was noticed (Simon may want to follow them again, handle in the local log); the other 2 were added to the keep list in config.json."
+        },
+        {
+          "kind": "updated",
+          "title": "Unfollows",
+          "note": "Checked each remaining candidate against a live search of our followers before unfollowing. 2 non-followers unfollowed, plus 1 by mistake."
+        },
+        {
+          "kind": "updated",
+          "title": "Profile checks",
+          "note": "32 checked: 22 pending requests cancelled, 10 already not followed, 0 still followed."
+        }
+      ]
+    },
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2026-12-18T22:23:25+02:00",
+      "finishedAt": "2026-12-18T22:29:46+02:00",
+      "status": "warning",
+      "summary": "766 followers (+9 / -15), 1069 following; 8 follow-backs. Lists incomplete: followers got 766 of 778 (losses may be overstated), following got 981 of 1070, losses not counted.",
+      "metrics": {
+        "Followers": 766,
+        "New followers": 9,
+        "Lost followers": 15,
+        "Follow-backs": 8,
+        "Following": 1069
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Followers list",
+          "note": "766 read, profile shows 778; 15 counted as lost, some may be accounts Instagram did not list"
+        },
+        {
+          "kind": "warning",
+          "title": "Following list",
+          "note": "list incomplete: got 981 of 1070, losses not counted; previous members kept"
+        }
+      ]
+    },
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-18T12:18:25+02:00",
+      "finishedAt": "2026-12-18T12:50:00+02:00",
+      "status": "warning",
+      "summary": "Followed 17 of 20 (0 following, 17 requested), skipped 9 without profile picture; stopped because Instagram showed 'Try Again Later' on the 18th follow. Following is paused until 19 Dec 12:49 (Helsinki); the unfollow clean-up and other Instagram tasks continue.",
+      "metrics": {
+        "Followed": 17,
+        "Requested": 17,
+        "Skipped (no picture)": 9,
+        "Today": 17
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Instagram rate limit",
+          "note": "'Try Again Later - We limit how often you can do certain things on Instagram, like following people'. 24 h follow-only pause set until 2026-12-19T10:49Z."
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-18T05:20:59+02:00",
@@ -2809,9 +3133,9 @@
       {
         "date": "2026-11-12",
         "followed": 48,
-        "followedBack": 10,
+        "followedBack": 9,
         "waiting": 0,
-        "unfollowed": 38
+        "unfollowed": 39
       },
       {
         "date": "2026-11-13",
@@ -2837,9 +3161,9 @@
       {
         "date": "2026-11-17",
         "followed": 60,
-        "followedBack": 19,
+        "followedBack": 18,
         "waiting": 0,
-        "unfollowed": 41
+        "unfollowed": 42
       },
       {
         "date": "2026-11-18",
@@ -2894,29 +3218,29 @@
         "date": "2026-11-27",
         "followed": 42,
         "followedBack": 8,
-        "waiting": 34,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 34
       },
       {
         "date": "2026-11-28",
         "followed": 1,
         "followedBack": 0,
-        "waiting": 1,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 1
       },
       {
         "date": "2026-11-29",
         "followed": 40,
         "followedBack": 8,
-        "waiting": 32,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 32
       },
       {
         "date": "2026-11-30",
         "followed": 23,
         "followedBack": 6,
-        "waiting": 17,
-        "unfollowed": 0
+        "waiting": 0,
+        "unfollowed": 17
       },
       {
         "date": "2026-12-01",
@@ -2998,8 +3322,8 @@
       {
         "date": "2026-12-15",
         "followed": 60,
-        "followedBack": 15,
-        "waiting": 45,
+        "followedBack": 16,
+        "waiting": 44,
         "unfollowed": 0
       },
       {
@@ -3012,13 +3336,48 @@
       {
         "date": "2026-12-17",
         "followed": 50,
+        "followedBack": 13,
+        "waiting": 37,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-18",
+        "followed": 17,
+        "followedBack": 5,
+        "waiting": 12,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-19",
+        "followed": 50,
+        "followedBack": 12,
+        "waiting": 38,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-20",
+        "followed": 50,
+        "followedBack": 15,
+        "waiting": 35,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-21",
+        "followed": 50,
         "followedBack": 11,
         "waiting": 39,
         "unfollowed": 0
+      },
+      {
+        "date": "2026-12-22",
+        "followed": 20,
+        "followedBack": 0,
+        "waiting": 20,
+        "unfollowed": 0
       }
     ],
-    "snapshotAt": "2026-12-17T20:30:37Z",
-    "followers": 772,
-    "following": 1061
+    "snapshotAt": "2026-12-21T20:31:00Z",
+    "followers": 816,
+    "following": 1115
   }
 }
