@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T05:39:29+02:00",
+  "updatedAt": "2026-12-24T11:54:53+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -77,8 +77,8 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-11-28T11:58:00+02:00",
-      "lastStatus": "ok"
+      "lastRunAt": "2026-12-24T11:54:53+02:00",
+      "lastStatus": "warning"
     },
     {
       "id": "ig-friday-highlight",
@@ -133,6 +133,20 @@
     }
   ],
   "runs": [
+    {
+      "summary": "WeDance could not be read (timed out twice) - bio left as is, next daily run tries again",
+      "details": [
+        {
+          "title": "WeDance event check failed",
+          "note": "Two attempts timed out, so the next party date could not be confirmed. Instagram was not opened and the bio was not checked or changed.",
+          "kind": "warning"
+        }
+      ],
+      "startedAt": "2026-12-24T11:53:00+02:00",
+      "finishedAt": "2026-12-24T11:54:53+02:00",
+      "taskId": "ig-bio-next-event",
+      "status": "warning"
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-24T05:21:10+02:00",
