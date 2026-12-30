@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T20:35:48+02:00",
+  "updatedAt": "2026-12-30T22:31:10+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -56,11 +56,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-29T22:34:14+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2026-12-30T22:31:10+02:00",
+      "lastStatus": "warning",
       "stats": {
-        "Followers": 903,
-        "Following": 1235,
+        "Followers": 913,
+        "Following": 1263,
         "Follow-back rate (14 days)": "26%"
       }
     },
@@ -133,6 +133,27 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2026-12-30T22:23:57+02:00",
+      "finishedAt": "2026-12-30T22:31:10+02:00",
+      "status": "warning",
+      "summary": "913 followers (+12 / -0), 1263 following; 10 follow-backs. Following list incomplete: got 1175 of 1263, losses not counted.",
+      "metrics": {
+        "Followers": 913,
+        "New followers": 12,
+        "Lost followers": 0,
+        "Follow-backs": 10,
+        "Following": 1263
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Following list incomplete",
+          "note": "Instagram returned 1175 of 1263; earlier entries kept, losses not counted. The followers list was complete."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-30T20:19:02+02:00",
@@ -4082,15 +4103,15 @@
       {
         "date": "2026-12-25",
         "followed": 50,
-        "followedBack": 9,
-        "waiting": 41,
+        "followedBack": 10,
+        "waiting": 40,
         "unfollowed": 0
       },
       {
         "date": "2026-12-26",
         "followed": 50,
-        "followedBack": 8,
-        "waiting": 42,
+        "followedBack": 9,
+        "waiting": 41,
         "unfollowed": 0
       },
       {
@@ -4110,20 +4131,20 @@
       {
         "date": "2026-12-29",
         "followed": 50,
-        "followedBack": 11,
-        "waiting": 39,
+        "followedBack": 13,
+        "waiting": 37,
         "unfollowed": 0
       },
       {
         "date": "2026-12-30",
         "followed": 50,
-        "followedBack": 1,
-        "waiting": 49,
+        "followedBack": 7,
+        "waiting": 43,
         "unfollowed": 0
       }
     ],
-    "snapshotAt": "2026-12-29T20:34:03Z",
-    "followers": 903,
-    "following": 1224
+    "snapshotAt": "2026-12-30T20:31:03Z",
+    "followers": 915,
+    "following": 1254
   }
 }
