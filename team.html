@@ -48,15 +48,15 @@
       ABSENCE_DATES,
       seasonAnswers,
       pricePerPracticeFor,
-    } from "./js/util.js?v=20261230c";
+    } from "./js/util.js?v=20261230d";
 
     const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
-    // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 15 Jan 23:59)
+    // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 22 Jan 23:59)
     // on purpose, with a quiet grace day.
-    const SHOWN_DEADLINE = "Thursday 14 January 2027 at 23:59";
-    // The countdown runs to that shown deadline (end of 14 Jan, Helsinki); on the grace day
+    const SHOWN_DEADLINE = "Thursday 21 January 2027 at 23:59";
+    // The countdown runs to that shown deadline (end of 21 Jan, Helsinki); on the grace day
     // after it, the countdown is simply hidden.
-    const SHOWN_DEADLINE_MS = new Date("2027-01-15T00:00:00+02:00").getTime();
+    const SHOWN_DEADLINE_MS = new Date("2027-01-22T00:00:00+02:00").getTime();
 
     const content = document.getElementById("content");
     const modal = document.getElementById("modal");

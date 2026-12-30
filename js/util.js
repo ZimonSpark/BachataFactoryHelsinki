@@ -116,9 +116,9 @@ export const SEASON_AUTUMN_2026 = {
 export const SEASONS = [SEASON_SPRING_2027, SEASON_AUTUMN_2026];
 
 // Team absences (team.html). Mirrored in firestore.rules (date list, max count, deadline):
-// change both together. Deadline = Fri 15 Jan 2027 23:59 Helsinki time (EET, +02:00).
+// change both together. Deadline = Fri 22 Jan 2027 23:59 Helsinki time (EET, +02:00).
 export const MAX_TEAM_ABSENCES = 3;
-export const ABSENCE_DEADLINE_MS = new Date("2027-01-16T00:00:00+02:00").getTime();
+export const ABSENCE_DEADLINE_MS = new Date("2027-01-23T00:00:00+02:00").getTime();
 // Team members' contribution per confirmed practice (team.html price + total).
 export const PRICE_PER_PRACTICE_EUR = 20;
 // A dancer's own price when Simon set one (dancers/{token}.pricePerPractice), else the standard.
