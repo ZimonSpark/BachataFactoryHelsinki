@@ -86,21 +86,21 @@ export const SEASON_SPRING_2027 = {
   id: "spring2027",
   label: "Spring 2027",
   fridays: [
-    { date: "2027-01-15", number: 1 },
-    { date: "2027-01-22", number: 2 },
-    { date: "2027-01-29", number: 3 },
-    { date: "2027-02-05", offReason: "Bachata Gala Helsinki" },
-    { date: "2027-02-12", offReason: "Valentine's weekend" },
-    { date: "2027-02-19", number: 4 },
+    { date: "2027-02-19", number: 1 },
     { date: "2027-02-26", offReason: "Stockholm Bachata" },
-    { date: "2027-03-05", number: 5 },
-    { date: "2027-03-12", number: 6 },
-    { date: "2027-03-19", number: 7 },
+    { date: "2027-03-05", number: 2 },
+    { date: "2027-03-12", number: 3 },
+    { date: "2027-03-19", number: 4 },
     { date: "2027-03-26", offReason: "Good Friday, Easter" },
     { date: "2027-04-02", offReason: "Competitor party" },
-    { date: "2027-04-09", number: 8 },
-    { date: "2027-04-16", number: 9 },
-    { date: "2027-04-23", number: 10 },
+    { date: "2027-04-09", number: 5 },
+    { date: "2027-04-16", number: 6 },
+    { date: "2027-04-23", number: 7 },
+    { date: "2027-04-30", offReason: "No Bachata Club" },
+    { date: "2027-05-07", offReason: "No Bachata Club" },
+    { date: "2027-05-14", number: 8 },
+    { date: "2027-05-21", number: 9 },
+    { date: "2027-05-28", number: 10 },
   ],
 };
 
@@ -127,6 +127,15 @@ export function pricePerPracticeFor(dancer) {
   return typeof p === "number" && Number.isFinite(p) && p >= 0 ? p : PRICE_PER_PRACTICE_EUR;
 }
 export const ABSENCE_DATES = SEASON_SPRING_2027.fridays.filter((f) => !f.offReason).map((f) => f.date);
+// Only the answers for this season's current session Fridays. Answers saved before the
+// calendar changed (30 Dec 2026) can still hold dates that were dropped; those stay in the
+// database but must not count towards confirmations, absences or the price.
+export function seasonAnswers({ absences, confirmed }) {
+  return {
+    absences: Object.fromEntries(Object.entries(absences).filter(([d]) => ABSENCE_DATES.includes(d))),
+    confirmed: confirmed.filter((d) => ABSENCE_DATES.includes(d)),
+  };
+}
 
 // "Fri 15.01"
 export function formatFridayShort(dateStr) {

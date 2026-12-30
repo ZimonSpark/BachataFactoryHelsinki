@@ -46,8 +46,9 @@
       formatMonthLabel,
       formatCountdown,
       ABSENCE_DATES,
+      seasonAnswers,
       pricePerPracticeFor,
-    } from "./js/util.js?v=20261218a";
+    } from "./js/util.js?v=20261230a";
 
     const MAX_MESSAGE = "The maximum amount of absences are 3, in need, contact Simon";
     // Shown deadline is a day before the real lock (ABSENCE_DEADLINE_MS = Fri 1 Jan 23:59)
@@ -95,7 +96,14 @@
     function answersKey(a, c) {
       return JSON.stringify([Object.keys(a).sort().map((k) => [k, a[k]]), [...c].sort()]);
     }
-    const hasUnsentChanges = () => !submitted || answersKey(absences, confirmed) !== answersKey(submitted.absences, submitted.confirmed);
+    const hasUnsentChanges = () => {
+      if (!submitted) return true;
+      const sent = seasonAnswers(submitted);
+      return answersKey(absences, confirmed) !== answersKey(sent.absences, sent.confirmed);
+    };
+    // Sent before the season calendar changed: their answers include dropped dates.
+    const sentForOldDates = () =>
+      !!submitted && [...submitted.confirmed, ...Object.keys(submitted.absences)].some((d) => !ABSENCE_DATES.includes(d));
 
     // Every save keeps the last sent answers as they are.
     const saveDraft = (a, c) => saveTeamStatus(token, { absences: a, confirmed: c, submitted });
@@ -293,7 +301,7 @@
     }
 
     function countdownLabel() {
-      return submitted && !hasUnsentChanges() ? "Time left to change your answers" : "Time left to send your answers";
+      return submitted && !hasUnsentChanges() && !sentForOldDates() ? "Time left to change your answers" : "Time left to send your answers";
     }
 
     function countdownHtml() {
@@ -324,7 +332,9 @@
         : "";
 
       let status;
-      if (submitted && !unsent) {
+      if (submitted && sentForOldDates()) {
+        status = `<div class="notice info">The season dates have changed since you sent your answers. Please answer the new Fridays and press <strong>Send again</strong>.</div>`;
+      } else if (submitted && !unsent) {
         status = `<div class="notice success">&#10003; Your answers were sent${sentText ? ` on ${escapeHtml(sentText)}` : ""}. ${
           locked ? "" : `You can still change them and send again until ${SHOWN_DEADLINE}.`
         }</div>`;
@@ -339,7 +349,7 @@
           : `<div class="notice error">The deadline to send your answers has passed. In need, contact Simon.</div>`;
       }
 
-      const canSend = !locked && missing.length === 0 && unsent;
+      const canSend = !locked && missing.length === 0 && (unsent || sentForOldDates());
       return `
         <div class="card send-card">
           <h2 style="font-size:1.2rem">Send your final answers</h2>
@@ -458,8 +468,7 @@
             return;
           }
           dancer = d;
-          absences = status.absences;
-          confirmed = status.confirmed;
+          ({ absences, confirmed } = seasonAnswers(status));
           submitted = status.submitted;
           render();
         })

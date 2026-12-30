@@ -47,7 +47,7 @@
       setPaidSpring2027,
       toDate,
     } from "./js/data.js?v=20261218b";
-    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, pricePerPracticeFor, ABSENCE_DATES, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261218a";
+    import { escapeHtml, getQueryParam, SEASONS, MAX_TEAM_ABSENCES, PRICE_PER_PRACTICE_EUR, pricePerPracticeFor, ABSENCE_DATES, seasonAnswers, formatFridayLabel, formatMonthLabel } from "./js/util.js?v=20261230a";
 
     function teamUrl(token) {
       return `${location.origin}/team.html?t=${encodeURIComponent(token)}`;
@@ -286,11 +286,19 @@
       if (showLoading) {
         content.innerHTML = `<p class="muted">Loading&hellip;</p>`;
       }
-      const [dancers, attendanceMap, statusByToken] = await Promise.all([
+      const [dancers, attendanceMap, savedByToken] = await Promise.all([
         listAllDancers(),
         listCalendarAttendance(),
         listAllTeamStatus(),
       ]);
+      // What's shown and counted: answers for the season's current dates only. savedByToken
+      // keeps the complete saved answers.
+      const statusByToken = Object.fromEntries(
+        Object.entries(savedByToken).map(([t, v]) => [
+          t,
+          { ...seasonAnswers(v), submitted: v.submitted ? { ...seasonAnswers(v.submitted), at: v.submitted.at } : null },
+        ])
+      );
       // Only answers a member has SENT (final Send on team.html) count here; their unsent
       // clicks (the draft) stay private until they send.
       const sentByToken = Object.fromEntries(
@@ -349,9 +357,10 @@
         // Answers clicked on their page but not sent (or changed since sending): Simon can
         // accept them as they are, complete or not.
         const pending = hasDraft && (!sent || !sameAnswers(status, sent));
+        const sentMissing = sent ? ABSENCE_DATES.length - sent.confirmed.length - Object.keys(sent.absences).length : 0;
         const sentLine = sent
           ? `<span class="confirmed-tag">&#10003; sent${sentAt ? ` ${escapeHtml(sentAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}` : ""}</span>
-             <span class="muted">&middot; ${answersText(sent, price)}</span>`
+             <span class="muted">&middot; ${answersText(sent, price)}${sentMissing > 0 ? ` &middot; ${sentMissing} Fridays unanswered` : ""}</span>`
           : `<span class="unconfirmed-tag">not sent yet</span>`;
         const draftLine = pending
           ? `<div class="muted" style="margin-top:0.3rem">${sent ? "Changed since sending" : "Clicked so far, not sent"}: ${answersText(status, price)}${status.confirmed.length + Object.keys(status.absences).length < ABSENCE_DATES.length ? ` &middot; ${ABSENCE_DATES.length - status.confirmed.length - Object.keys(status.absences).length} Fridays unanswered` : ""}
@@ -457,7 +466,7 @@
           const msg = `Accept ${d.name}'s answers as they are now (confirmed ${draft.confirmed.length}, absences ${Object.keys(draft.absences).length})? They will count in the calendar as if sent${joins ? `, and ${d.name} joins the team` : ""}.`;
           if (!confirm(msg)) return;
           btn.disabled = true;
-          await submitTeamStatus(token, { absences: draft.absences, confirmed: draft.confirmed }, { joinTeam: joins });
+          await submitTeamStatus(token, { absences: savedByToken[token].absences, confirmed: savedByToken[token].confirmed }, { joinTeam: joins });
           renderCalendar({ showLoading: false });
         });
       });
