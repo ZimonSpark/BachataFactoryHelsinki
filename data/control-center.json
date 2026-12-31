@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T11:54:40+02:00",
+  "updatedAt": "2026-12-31T12:49:34+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-30T20:35:48+02:00",
+      "lastRunAt": "2026-12-31T12:49:34+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": 351,
+        "Followed (last 7 days)": 352,
         "Follow-back rate (14 days)": "26%",
         "Daily cap": 50
       }
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-31T12:18:00+02:00",
+      "finishedAt": "2026-12-31T12:49:34+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (1 following, 19 requested), skipped 2 without profile picture and 1 with an unclear picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 19,
+        "Skipped (no picture)": 2,
+        "Today": 20
+      }
+    },
     {
       "taskId": "ig-bio-next-event",
       "startedAt": "2026-12-31T11:53:00+02:00",
@@ -3837,16 +3850,6 @@
       "metrics": {},
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-friday-highlight",
-      "startedAt": "2026-11-11T12:00:00Z",
-      "finishedAt": "2026-11-11T12:30:00Z",
-      "status": "ok",
-      "summary": "Created 5 highlights for parties 9 Oct to 6 Nov (45 stories, Friday to Monday each). Verified against the archive.",
-      "metrics": {},
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4157,6 +4160,13 @@
         "followed": 50,
         "followedBack": 7,
         "waiting": 43,
+        "unfollowed": 0
+      },
+      {
+        "date": "2026-12-31",
+        "followed": 20,
+        "followedBack": 0,
+        "waiting": 20,
         "unfollowed": 0
       }
     ],
