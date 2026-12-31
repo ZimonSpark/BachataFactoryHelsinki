@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T16:49:20+02:00",
+  "updatedAt": "2026-12-31T20:35:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-31T16:49:20+02:00",
+      "lastRunAt": "2026-12-31T20:35:00+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": 350,
+        "Followed (last 7 days)": 353,
         "Follow-back rate (14 days)": "26%",
         "Daily cap": 50
       }
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2026-12-31T20:18:13+02:00",
+      "finishedAt": "2026-12-31T20:35:00+02:00",
+      "status": "ok",
+      "summary": "Followed 10 (1 following, 9 requested), skipped 0 without profile picture; today's target of 50 is reached",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 9,
+        "Skipped (no picture)": 0,
+        "Today": 50
+      }
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2026-12-31T16:18:00+02:00",
@@ -3837,22 +3850,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-followers-sync",
-      "startedAt": "2026-11-11T14:37:55Z",
-      "finishedAt": "2026-11-11T14:44:00Z",
-      "status": "warning",
-      "summary": "494 followers (+1 / -0), 633 following (list 620 unique); 1 follow-back. Following diff +9 / -11 may be partly paging noise.",
-      "metrics": {
-        "Follow backs": 1,
-        "Followers": 494,
-        "Following": 633,
-        "Gained": 1,
-        "Lost": 0
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4167,9 +4164,9 @@
       },
       {
         "date": "2026-12-31",
-        "followed": 40,
-        "followedBack": 0,
-        "waiting": 40,
+        "followed": 50,
+        "followedBack": 3,
+        "waiting": 47,
         "unfollowed": 0
       }
     ],
