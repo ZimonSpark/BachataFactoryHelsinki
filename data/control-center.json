@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T05:23:27+02:00",
+  "updatedAt": "2026-12-31T11:54:40+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -77,8 +77,8 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-24T11:54:53+02:00",
-      "lastStatus": "warning"
+      "lastRunAt": "2026-12-31T11:54:40+02:00",
+      "lastStatus": "ok"
     },
     {
       "id": "ig-friday-highlight",
@@ -133,6 +133,25 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-bio-next-event",
+      "startedAt": "2026-12-31T11:53:00+02:00",
+      "finishedAt": "2026-12-31T11:54:40+02:00",
+      "status": "ok",
+      "summary": "Bio next event 15/01/2027 → 19/02/2027",
+      "details": [
+        {
+          "kind": "updated",
+          "title": "Bio date changed",
+          "note": "15/01/2027 → 19/02/2027; the rest of the bio is unchanged. Checked after reload."
+        },
+        {
+          "kind": "warning",
+          "title": "Please check: January parties are no longer listed on WeDance",
+          "note": "The organizer page now starts at 19 Feb. The parties of 15, 22 and 29 Jan and 12 Feb are not listed there, but their own pages still open as scheduled, and the event text still says the club re-opens in January. If they are still on, list them again and the bio will follow on the next daily run."
+        }
+      ]
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2026-12-31T05:21:00+02:00",
@@ -3826,22 +3845,6 @@
       "status": "ok",
       "summary": "Created 5 highlights for parties 9 Oct to 6 Nov (45 stories, Friday to Monday each). Verified against the archive.",
       "metrics": {},
-      "imported": true,
-      "details": []
-    },
-    {
-      "taskId": "ig-followers-sync",
-      "startedAt": "2026-11-11T11:05:00Z",
-      "finishedAt": "2026-11-11T11:35:00Z",
-      "status": "ok",
-      "summary": "First snapshot: 493 followers, 622 of 632 following returned. 326 mutual, 296 we follow without follow-back, 167 follow us without follow-back.",
-      "metrics": {
-        "Fans": 167,
-        "Followers": 493,
-        "Following": 622,
-        "Mutual": 326,
-        "No follow back": 296
-      },
       "imported": true,
       "details": []
     }
