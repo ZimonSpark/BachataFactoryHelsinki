@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T09:13:18+02:00",
+  "updatedAt": "2027-01-01T12:52:00+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-31T20:35:00+02:00",
+      "lastRunAt": "2027-01-01T12:52:00+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": 353,
+        "Followed (last 7 days)": 350,
         "Follow-back rate (14 days)": "26%",
         "Daily cap": 50
       }
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2027-01-01T12:18:00+02:00",
+      "finishedAt": "2027-01-01T12:52:00+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (0 following, 20 requested), skipped 3 without profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 20,
+        "Skipped (no picture)": 3,
+        "Today": 20
+      }
+    },
     {
       "taskId": "facebook-wedance-sync",
       "startedAt": "2027-01-01T09:00:00+02:00",
@@ -3906,19 +3919,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-12T07:00:28Z",
-      "finishedAt": "2026-11-12T07:00:47Z",
-      "status": "error",
-      "summary": "Not run: the only connected Chrome is logged into Instagram as a different account, not bachataclubnights",
-      "metrics": {
-        "Followed": 0,
-        "Skipped no picture": 0
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4236,6 +4236,13 @@
         "followed": 50,
         "followedBack": 8,
         "waiting": 42,
+        "unfollowed": 0
+      },
+      {
+        "date": "2027-01-01",
+        "followed": 20,
+        "followedBack": 0,
+        "waiting": 20,
         "unfollowed": 0
       }
     ],
