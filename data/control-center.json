@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T20:33:56+02:00",
+  "updatedAt": "2027-01-01T22:30:51+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -56,11 +56,11 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2026-12-31T22:30:11+02:00",
+      "lastRunAt": "2027-01-01T22:30:51+02:00",
       "lastStatus": "warning",
       "stats": {
-        "Followers": 924,
-        "Following": 1278,
+        "Followers": 940,
+        "Following": 1297,
         "Follow-back rate (14 days)": "26%"
       }
     },
@@ -133,6 +133,27 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-followers-sync",
+      "startedAt": "2027-01-01T22:23:16+02:00",
+      "finishedAt": "2027-01-01T22:30:51+02:00",
+      "status": "warning",
+      "summary": "940 followers (+17 / -1), 1297 following; 16 follow-backs. Following list incomplete: got 1213 of 1297, losses not counted.",
+      "metrics": {
+        "Followers": 940,
+        "New followers": 17,
+        "Lost followers": 1,
+        "Follow-backs": 16,
+        "Following": 1297
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "Following list incomplete",
+          "note": "Instagram returned 1213 of 1297; earlier entries kept, losses not counted. The followers list was complete (943 entries read, profile shows 940)."
+        }
+      ]
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2027-01-01T20:18:22+02:00",
@@ -3903,19 +3924,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-12T18:08:28Z",
-      "finishedAt": "2026-11-12T18:28:30Z",
-      "status": "warning",
-      "summary": "Followed 8, skipped 7 without profile picture; stopped early because Chrome disconnected",
-      "metrics": {
-        "Followed": 8,
-        "Skipped no picture": 7
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4217,8 +4225,8 @@
       {
         "date": "2026-12-29",
         "followed": 50,
-        "followedBack": 14,
-        "waiting": 36,
+        "followedBack": 15,
+        "waiting": 35,
         "unfollowed": 0
       },
       {
@@ -4231,20 +4239,20 @@
       {
         "date": "2026-12-31",
         "followed": 50,
-        "followedBack": 8,
-        "waiting": 42,
+        "followedBack": 9,
+        "waiting": 41,
         "unfollowed": 0
       },
       {
         "date": "2027-01-01",
         "followed": 50,
-        "followedBack": 0,
-        "waiting": 50,
+        "followedBack": 14,
+        "waiting": 36,
         "unfollowed": 0
       }
     ],
-    "snapshotAt": "2026-12-31T20:30:11Z",
-    "followers": 927,
-    "following": 1275
+    "snapshotAt": "2027-01-01T20:30:44Z",
+    "followers": 943,
+    "following": 1293
   }
 }
