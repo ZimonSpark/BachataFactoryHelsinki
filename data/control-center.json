@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T22:30:11+02:00",
+  "updatedAt": "2027-01-01T09:13:18+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -18,8 +18,8 @@
           "url": "https://www.facebook.com/groups/2257083065071105"
         }
       ],
-      "lastRunAt": "2026-11-16T18:10:00+02:00",
-      "lastStatus": "ok",
+      "lastRunAt": "2027-01-01T09:13:18+02:00",
+      "lastStatus": "warning",
       "platform": "Facebook"
     },
     {
@@ -133,6 +133,80 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "facebook-wedance-sync",
+      "startedAt": "2027-01-01T09:00:00+02:00",
+      "finishedAt": "2027-01-01T09:13:18+02:00",
+      "status": "warning",
+      "summary": "10 created, 0 updated, 0 unchanged. Check: texts say the club re-opens in January, but WeDance has no January event",
+      "details": [
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 19 Feb 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1188664050414276/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 5 Mar 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/30265153816424755/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 12 Mar 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/2206187109987560/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 19 Mar 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1164504853223238/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 9 Apr 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1488541402898283/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 16 Apr 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/2196451717903205/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 23 Apr 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/2298841594011921/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 14 May 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1537610798285895/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 21 May 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1226672240097739/"
+        },
+        {
+          "kind": "created",
+          "title": "BACHATA CLUB Night — Fri 28 May 2027",
+          "note": "New Facebook event, 21:00-02:00. Poster from WeDance. Group members invited.",
+          "link": "https://www.facebook.com/events/1909285480404634/"
+        },
+        {
+          "kind": "warning",
+          "title": "No January event on WeDance",
+          "note": "All event texts say \"BACHATA CLUB re-opens in January!!\", but the first event on WeDance is Fri 19 Feb 2027. Add the January events or change the text on WeDance."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2026-12-31T22:23:05+02:00",
@@ -3842,19 +3916,6 @@
       "metrics": {
         "Followed": 0,
         "Skipped no picture": 0
-      },
-      "imported": true,
-      "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-11T22:08:07Z",
-      "finishedAt": "2026-11-11T22:50:36Z",
-      "status": "ok",
-      "summary": "Followed 25, skipped 7 without profile picture",
-      "metrics": {
-        "Followed": 25,
-        "Skipped no picture": 7
       },
       "imported": true,
       "details": []
