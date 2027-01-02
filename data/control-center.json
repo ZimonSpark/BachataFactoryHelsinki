@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T05:36:59+02:00",
+  "updatedAt": "2027-01-02T12:49:41+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,10 +35,10 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2027-01-01T20:33:56+02:00",
+      "lastRunAt": "2027-01-02T12:49:41+02:00",
       "lastStatus": "ok",
       "stats": {
-        "Followed (last 7 days)": 352,
+        "Followed (last 7 days)": 350,
         "Follow-back rate (14 days)": "26%",
         "Daily cap": 50
       }
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2027-01-02T12:18:00+02:00",
+      "finishedAt": "2027-01-02T12:49:41+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (3 following, 17 requested), skipped 4 without profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 17,
+        "Skipped (no picture)": 4,
+        "Today": 20
+      }
+    },
     {
       "taskId": "ig-unfollow-cleanup",
       "startedAt": "2027-01-02T05:20:58+02:00",
@@ -3919,19 +3932,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-12T22:08:20Z",
-      "finishedAt": "2026-11-12T22:34:14Z",
-      "status": "warning",
-      "summary": "Followed 16 (8 requested, 8 following), skipped 10 without profile picture; stopped early when a follow click did not register",
-      "metrics": {
-        "Followed": 16,
-        "Skipped no picture": 10
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4115,8 +4115,8 @@
         "date": "2026-12-11",
         "followed": 34,
         "followedBack": 12,
-        "waiting": 1,
-        "unfollowed": 21
+        "waiting": 0,
+        "unfollowed": 22
       },
       {
         "date": "2026-12-13",
@@ -4256,6 +4256,13 @@
         "followed": 50,
         "followedBack": 14,
         "waiting": 36,
+        "unfollowed": 0
+      },
+      {
+        "date": "2027-01-02",
+        "followed": 20,
+        "followedBack": 1,
+        "waiting": 19,
         "unfollowed": 0
       }
     ],
