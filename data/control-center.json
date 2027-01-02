@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T22:30:51+02:00",
+  "updatedAt": "2027-01-02T05:36:59+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -110,9 +110,9 @@
         }
       ],
       "stats": {
-        "Unfollowed this run": 2
+        "Unfollowed this run": 5
       },
-      "lastRunAt": "2026-12-31T05:23:27+02:00",
+      "lastRunAt": "2027-01-02T05:36:59+02:00",
       "lastStatus": "ok"
     },
     {
@@ -133,6 +133,27 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-unfollow-cleanup",
+      "startedAt": "2027-01-02T05:20:58+02:00",
+      "finishedAt": "2027-01-02T05:36:59+02:00",
+      "status": "ok",
+      "summary": "Unfollowed 5 accounts and cancelled 14 unanswered follow requests after 21 days; 0 left for tomorrow. One of the 5 had followed us back overnight, after the last follower copy.",
+      "metrics": {
+        "Unfollowed": 5,
+        "Requests cancelled": 14,
+        "Left for tomorrow": 0,
+        "Gone/already not following": 3,
+        "Still followed (left alone)": 0
+      },
+      "details": [
+        {
+          "kind": "warning",
+          "title": "One new follower was unfollowed by mistake",
+          "note": "They followed us after last night's follower copy, so they still looked like a non-follower. They were not re-followed; Simon can decide."
+        }
+      ]
+    },
     {
       "taskId": "ig-followers-sync",
       "startedAt": "2027-01-01T22:23:16+02:00",
@@ -3911,19 +3932,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-12T20:08:18Z",
-      "finishedAt": "2026-11-12T20:26:00Z",
-      "status": "warning",
-      "summary": "Followed 9, skipped 7 without profile picture; stopped early because a follow click did not register",
-      "metrics": {
-        "Followed": 9,
-        "Skipped no picture": 7
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4107,8 +4115,8 @@
         "date": "2026-12-11",
         "followed": 34,
         "followedBack": 12,
-        "waiting": 22,
-        "unfollowed": 0
+        "waiting": 1,
+        "unfollowed": 21
       },
       {
         "date": "2026-12-13",
@@ -4253,6 +4261,6 @@
     ],
     "snapshotAt": "2027-01-01T20:30:44Z",
     "followers": 943,
-    "following": 1293
+    "following": 1288
   }
 }
