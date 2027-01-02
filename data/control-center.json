@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T12:49:41+02:00",
+  "updatedAt": "2027-01-02T16:53:31+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,7 +35,7 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2027-01-02T12:49:41+02:00",
+      "lastRunAt": "2027-01-02T16:53:31+02:00",
       "lastStatus": "ok",
       "stats": {
         "Followed (last 7 days)": 350,
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2027-01-02T16:18:30+02:00",
+      "finishedAt": "2027-01-02T16:53:31+02:00",
+      "status": "ok",
+      "summary": "Followed 20 (0 following, 20 requested), skipped 5 without a clear profile picture",
+      "metrics": {
+        "Followed": 20,
+        "Requested": 20,
+        "Skipped (no picture)": 5,
+        "Today": 40
+      }
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2027-01-02T12:18:00+02:00",
@@ -3919,19 +3932,6 @@
       "metrics": {},
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-follow-batch",
-      "startedAt": "2026-11-13T10:42:06Z",
-      "finishedAt": "2026-11-13T11:01:21Z",
-      "status": "warning",
-      "summary": "Followed 10, skipped 11 without profile picture; stopped early when a follow click did not register",
-      "metrics": {
-        "Followed": 10,
-        "Skipped no picture": 11
-      },
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4260,9 +4260,9 @@
       },
       {
         "date": "2027-01-02",
-        "followed": 20,
+        "followed": 40,
         "followedBack": 1,
-        "waiting": 19,
+        "waiting": 39,
         "unfollowed": 0
       }
     ],
