@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T16:53:31+02:00",
+  "updatedAt": "2027-01-02T20:38:40+02:00",
   "tasks": [
     {
       "id": "facebook-wedance-sync",
@@ -35,7 +35,7 @@
           "url": "https://www.instagram.com/bachataclubnights/"
         }
       ],
-      "lastRunAt": "2027-01-02T16:53:31+02:00",
+      "lastRunAt": "2027-01-02T20:38:40+02:00",
       "lastStatus": "ok",
       "stats": {
         "Followed (last 7 days)": 350,
@@ -133,6 +133,19 @@
     }
   ],
   "runs": [
+    {
+      "taskId": "ig-follow-batch",
+      "startedAt": "2027-01-02T20:18:00+02:00",
+      "finishedAt": "2027-01-02T20:38:40+02:00",
+      "status": "ok",
+      "summary": "Followed 10 (1 following, 9 requested), skipped 20 without profile picture; today's target of 50 reached",
+      "metrics": {
+        "Followed": 10,
+        "Requested": 9,
+        "Skipped (no picture)": 20,
+        "Today": 50
+      }
+    },
     {
       "taskId": "ig-follow-batch",
       "startedAt": "2027-01-02T16:18:30+02:00",
@@ -3922,16 +3935,6 @@
       },
       "imported": true,
       "details": []
-    },
-    {
-      "taskId": "ig-followers-sync",
-      "startedAt": "2026-11-13T15:48:37Z",
-      "finishedAt": "2026-11-13T15:49:30Z",
-      "status": "error",
-      "summary": "Not run: the only connected Chrome is logged into Instagram as a different account, not bachataclubnights. Saved lists left unchanged.",
-      "metrics": {},
-      "imported": true,
-      "details": []
     }
   ],
   "instagram": {
@@ -4260,9 +4263,9 @@
       },
       {
         "date": "2027-01-02",
-        "followed": 40,
+        "followed": 50,
         "followedBack": 1,
-        "waiting": 39,
+        "waiting": 49,
         "unfollowed": 0
       }
     ],
